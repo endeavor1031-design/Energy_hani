@@ -13,11 +13,12 @@ st.set_page_config(
     page_title="국가 온실가스 배출량 대시보드",
     page_icon="🌱",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 
 # =========================================================
-# CSV 파일 찾기
+# 파일 설정
 # =========================================================
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -27,39 +28,264 @@ EXPECTED_FILE_NAME = (
 )
 
 
+# =========================================================
+# CSS 디자인
+# =========================================================
+st.markdown(
+    """
+    <style>
+    /* 전체 배경 */
+    .stApp {
+        background:
+            linear-gradient(
+                135deg,
+                #f4fff1 0%,
+                #f9ffe3 45%,
+                #fff9c7 100%
+            );
+    }
+
+    /* 상단 기본 여백 */
+    .block-container {
+        max-width: 1450px;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+    }
+
+    /* 헤더 카드 */
+    .hero-card {
+        padding: 32px 38px;
+        margin-bottom: 25px;
+        border-radius: 26px;
+        background:
+            linear-gradient(
+                120deg,
+                rgba(39, 174, 96, 0.96),
+                rgba(138, 201, 38, 0.94),
+                rgba(255, 214, 10, 0.90)
+            );
+        box-shadow: 0 14px 35px rgba(57, 113, 42, 0.20);
+        color: white;
+    }
+
+    .hero-title {
+        margin: 0;
+        font-size: 42px;
+        font-weight: 900;
+        letter-spacing: -1.5px;
+        line-height: 1.25;
+        color: white;
+    }
+
+    .hero-description {
+        margin-top: 13px;
+        margin-bottom: 0;
+        font-size: 17px;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.96);
+    }
+
+    /* 사이드바 */
+    section[data-testid="stSidebar"] {
+        background:
+            linear-gradient(
+                180deg,
+                #176b3a 0%,
+                #50a833 46%,
+                #d9c514 100%
+            );
+    }
+
+    section[data-testid="stSidebar"] * {
+        color: white;
+    }
+
+    section[data-testid="stSidebar"] div[data-baseweb="select"] * {
+        color: #263238;
+    }
+
+    section[data-testid="stSidebar"] input {
+        color: #263238 !important;
+        background-color: rgba(255, 255, 255, 0.96) !important;
+    }
+
+    section[data-testid="stSidebar"] div[role="slider"] {
+        color: white;
+    }
+
+    /* 메트릭 카드 */
+    div[data-testid="stMetric"] {
+        background:
+            linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.97),
+                rgba(248, 255, 213, 0.95)
+            );
+        border: 1px solid rgba(87, 155, 67, 0.22);
+        border-radius: 18px;
+        padding: 18px 20px;
+        box-shadow: 0 8px 22px rgba(65, 118, 48, 0.09);
+    }
+
+    div[data-testid="stMetricLabel"] {
+        font-weight: 700;
+        color: #55713f;
+    }
+
+    div[data-testid="stMetricValue"] {
+        color: #184f2b;
+    }
+
+    /* 일반 콘텐츠 카드 */
+    .section-card {
+        margin-top: 15px;
+        margin-bottom: 20px;
+        padding: 22px 25px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(89, 154, 61, 0.18);
+        box-shadow: 0 8px 25px rgba(53, 94, 40, 0.08);
+    }
+
+    /* 제목 */
+    h1, h2, h3 {
+        color: #204f2e;
+    }
+
+    /* 탭 */
+    button[data-baseweb="tab"] {
+        font-weight: 750;
+    }
+
+    /* 다운로드 버튼 */
+    div.stDownloadButton > button {
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 800;
+        background:
+            linear-gradient(
+                90deg,
+                #238b45,
+                #77b82a,
+                #d4b900
+            );
+        box-shadow: 0 6px 16px rgba(53, 119, 45, 0.18);
+    }
+
+    div.stDownloadButton > button:hover {
+        color: white;
+        border: none;
+        transform: translateY(-1px);
+    }
+
+    /* 회사 푸터 */
+    .company-footer {
+        margin-top: 55px;
+        padding: 30px 34px;
+        border-radius: 25px;
+        background:
+            linear-gradient(
+                120deg,
+                #174f2d 0%,
+                #4e962e 55%,
+                #b6aa0a 100%
+            );
+        box-shadow: 0 12px 32px rgba(41, 84, 34, 0.22);
+        color: white;
+    }
+
+    .company-logo {
+        font-size: 31px;
+        font-weight: 900;
+        letter-spacing: -1px;
+        color: white;
+    }
+
+    .company-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 47px;
+        height: 47px;
+        margin-right: 12px;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.20);
+        font-size: 28px;
+        vertical-align: middle;
+    }
+
+    .company-description {
+        max-width: 820px;
+        margin-top: 14px;
+        margin-bottom: 0;
+        font-size: 15px;
+        line-height: 1.75;
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .company-copy {
+        margin-top: 16px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.70);
+    }
+
+    /* 모바일 */
+    @media (max-width: 768px) {
+        .hero-card {
+            padding: 25px 22px;
+        }
+
+        .hero-title {
+            font-size: 30px;
+        }
+
+        .hero-description {
+            font-size: 14px;
+        }
+
+        .company-footer {
+            padding: 25px 22px;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# =========================================================
+# 유틸리티 함수
+# =========================================================
 def normalize_text(text: str) -> str:
-    """
-    macOS, GitHub, Linux 사이의 한글 유니코드 차이를 줄이기 위해
-    파일명을 NFC 방식으로 정규화합니다.
-    """
+    """macOS와 Linux 사이의 한글 파일명 차이를 보정합니다."""
     return unicodedata.normalize("NFC", str(text)).strip()
 
 
-def find_csv_file() -> Path | None:
+def find_csv_file():
     """
-    다음 순서로 CSV 파일을 찾습니다.
+    app.py 또는 main.py와 같은 폴더에서 CSV 파일을 찾습니다.
+    """
 
-    1. 정확한 파일명
-    2. 유니코드 정규화 후 같은 파일명
-    3. 주요 키워드가 들어간 CSV
-    4. 폴더에 CSV가 하나뿐이라면 해당 CSV
-    """
+    # 1. 정확한 파일명 찾기
     exact_path = BASE_DIR / EXPECTED_FILE_NAME
 
     if exact_path.exists():
         return exact_path
 
-    csv_files = list(BASE_DIR.glob("*.csv"))
+    # 2. 폴더에 있는 CSV 파일 목록
+    csv_files = sorted(BASE_DIR.glob("*.csv"))
 
+    # 3. 한글 유니코드 정규화 후 비교
     expected_normalized = normalize_text(EXPECTED_FILE_NAME)
 
-    # 유니코드 정규화 후 파일명 비교
     for csv_file in csv_files:
         if normalize_text(csv_file.name) == expected_normalized:
             return csv_file
 
-    # 주요 키워드로 검색
-    keywords = [
+    # 4. 키워드가 포함된 CSV 검색
+    required_keywords = [
         "온실가스",
         "인벤토리",
         "배출량",
@@ -71,24 +297,21 @@ def find_csv_file() -> Path | None:
 
         if all(
             keyword in normalized_name
-            for keyword in keywords
+            for keyword in required_keywords
         ):
             return csv_file
 
-    # 폴더에 CSV 파일이 하나뿐이면 자동 선택
+    # 5. CSV 파일이 하나뿐이면 해당 파일 사용
     if len(csv_files) == 1:
         return csv_files[0]
 
     return None
 
 
-# =========================================================
-# 데이터 불러오기
-# =========================================================
 @st.cache_data
 def load_data(file_path: str) -> pd.DataFrame:
     """
-    CSV 파일을 UTF-8, CP949 순서로 읽습니다.
+    여러 인코딩을 순서대로 시도하여 CSV를 읽습니다.
     """
     encodings = [
         "utf-8-sig",
@@ -97,7 +320,7 @@ def load_data(file_path: str) -> pd.DataFrame:
         "euc-kr",
     ]
 
-    last_error = None
+    error_messages = []
 
     for encoding in encodings:
         try:
@@ -107,33 +330,36 @@ def load_data(file_path: str) -> pd.DataFrame:
             )
 
         except UnicodeDecodeError as error:
-            last_error = error
+            error_messages.append(
+                f"{encoding}: {error}"
+            )
 
     raise ValueError(
-        f"CSV 인코딩을 확인할 수 없습니다: {last_error}"
+        "CSV 인코딩을 확인할 수 없습니다.\n"
+        + "\n".join(error_messages)
     )
 
 
-# =========================================================
-# 데이터 전처리
-# =========================================================
-def prepare_data(df: pd.DataFrame):
-    df = df.copy()
+def prepare_data(raw_df: pd.DataFrame):
+    """
+    원본 데이터 전처리
+    """
+    df = raw_df.copy()
 
-    # 열 이름 앞뒤 공백 제거
+    if df.empty:
+        raise ValueError(
+            "CSV 파일이 비어 있습니다."
+        )
+
+    # 열 이름 공백 제거
     df.columns = [
         str(column).strip()
         for column in df.columns
     ]
 
-    if df.empty:
-        raise ValueError(
-            "CSV 파일에 데이터가 없습니다."
-        )
-
     category_column = df.columns[0]
 
-    # 첫 번째 열의 항목명 정리
+    # 첫 번째 열 항목 정리
     df[category_column] = (
         df[category_column]
         .astype(str)
@@ -149,36 +375,37 @@ def prepare_data(df: pd.DataFrame):
 
     if not year_columns:
         raise ValueError(
-            "1990, 1991과 같은 연도 열을 찾을 수 없습니다."
+            "1990, 1991과 같은 연도 열을 찾지 못했습니다."
         )
 
-    # 배출량 데이터 숫자 변환
+    # 연도별 배출량 숫자 변환
+    missing_values = {
+        "NO": None,
+        "No": None,
+        "no": None,
+        "-": None,
+        "－": None,
+        "": None,
+        "nan": None,
+        "NaN": None,
+        "NAN": None,
+    }
+
     for column in year_columns:
-        df[column] = (
+        cleaned_series = (
             df[column]
             .astype(str)
             .str.replace(",", "", regex=False)
             .str.strip()
-            .replace(
-                {
-                    "NO": None,
-                    "No": None,
-                    "no": None,
-                    "-": None,
-                    "－": None,
-                    "": None,
-                    "nan": None,
-                    "NaN": None,
-                }
-            )
+            .replace(missing_values)
         )
 
         df[column] = pd.to_numeric(
-            df[column],
+            cleaned_series,
             errors="coerce",
         )
 
-    # Plotly 그래프용 긴 형식으로 변환
+    # 긴 형식으로 변환
     long_df = df.melt(
         id_vars=[category_column],
         value_vars=year_columns,
@@ -197,6 +424,11 @@ def prepare_data(df: pd.DataFrame):
         errors="coerce",
     )
 
+    long_df["배출량"] = pd.to_numeric(
+        long_df["배출량"],
+        errors="coerce",
+    )
+
     long_df = long_df.dropna(
         subset=["연도"]
     )
@@ -211,21 +443,206 @@ def prepare_data(df: pd.DataFrame):
     )
 
 
+def create_line_chart(
+    chart_df: pd.DataFrame,
+    selected_unit: str,
+    show_markers: bool,
+    show_labels: bool,
+):
+    """
+    연도별 꺾은선 그래프 생성
+    """
+    fig = px.line(
+        chart_df,
+        x="연도",
+        y="표시값",
+        color="에너지원",
+        markers=show_markers,
+        text="표시값" if show_labels else None,
+        color_discrete_sequence=[
+            "#176b3a",
+            "#2f8f46",
+            "#68a92f",
+            "#a6bd19",
+            "#d2b609",
+            "#efc522",
+            "#7d9e26",
+            "#4e7c31",
+        ],
+    )
+
+    trace_mode = "lines"
+
+    if show_markers:
+        trace_mode += "+markers"
+
+    if show_labels:
+        trace_mode += "+text"
+
+    fig.update_traces(
+        mode=trace_mode,
+        line_width=3,
+        marker_size=7,
+        texttemplate=(
+            "%{text:,.1f}"
+            if show_labels
+            else None
+        ),
+        textposition="top center",
+        hovertemplate=(
+            "<b>%{fullData.name}</b><br>"
+            "연도: %{x}<br>"
+            f"배출량: %{{y:,.2f}} {selected_unit}"
+            "<extra></extra>"
+        ),
+    )
+
+    # 오류를 줄이기 위해 Plotly 기본 속성만 사용
+    fig.update_layout(
+        height=620,
+        xaxis_title="연도",
+        yaxis_title=f"배출량 ({selected_unit})",
+        hovermode="x unified",
+        legend_title_text="에너지원·분야",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0.72)",
+        margin=dict(
+            l=25,
+            r=25,
+            t=65,
+            b=25,
+        ),
+        font=dict(
+            family="Arial, sans-serif",
+            color="#27432d",
+        ),
+    )
+
+    fig.update_layout(
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0,
+        )
+    )
+
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor="rgba(88,130,67,0.14)",
+        linecolor="rgba(69,108,52,0.35)",
+        tickmode="linear",
+        dtick=2,
+        zeroline=False,
+    )
+
+    fig.update_yaxes(
+        showgrid=True,
+        gridcolor="rgba(88,130,67,0.14)",
+        linecolor="rgba(69,108,52,0.35)",
+        rangemode="tozero",
+        tickformat=",",
+        zeroline=False,
+    )
+
+    return fig
+
+
+def create_bar_chart(
+    latest_df: pd.DataFrame,
+    selected_unit: str,
+):
+    """
+    최신 연도 비교 막대그래프 생성
+    """
+    sorted_df = latest_df.sort_values(
+        "표시값",
+        ascending=True,
+    )
+
+    fig = px.bar(
+        sorted_df,
+        x="표시값",
+        y="에너지원",
+        orientation="h",
+        text="표시값",
+        color="표시값",
+        color_continuous_scale=[
+            [0.0, "#3d8b40"],
+            [0.5, "#93ba2a"],
+            [1.0, "#e0bd12"],
+        ],
+    )
+
+    fig.update_traces(
+        texttemplate="%{text:,.1f}",
+        textposition="outside",
+        hovertemplate=(
+            "<b>%{y}</b><br>"
+            f"배출량: %{{x:,.2f}} {selected_unit}"
+            "<extra></extra>"
+        ),
+    )
+
+    fig.update_layout(
+        height=max(
+            380,
+            65 * len(sorted_df),
+        ),
+        xaxis_title=f"배출량 ({selected_unit})",
+        yaxis_title="",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0.72)",
+        margin=dict(
+            l=20,
+            r=90,
+            t=35,
+            b=30,
+        ),
+        font=dict(
+            family="Arial, sans-serif",
+            color="#27432d",
+        ),
+        coloraxis_showscale=False,
+    )
+
+    fig.update_xaxes(
+        showgrid=True,
+        gridcolor="rgba(88,130,67,0.14)",
+        zeroline=False,
+    )
+
+    fig.update_yaxes(
+        showgrid=False,
+    )
+
+    return fig
+
+
 # =========================================================
-# 웹앱 제목
+# 상단 헤더
 # =========================================================
-st.title(
-    "🌱 국가 온실가스 배출량 대시보드"
+st.markdown(
+    """
+    <div class="hero-card">
+        <div class="hero-title">
+            🌱 국가 온실가스 배출량 대시보드
+        </div>
+
+        <p class="hero-description">
+            국가 온실가스 인벤토리 자료를 기반으로 에너지원 및
+            배출 분야별 연도 추이를 조회하고 비교할 수 있습니다.
+            검색, 다중 선택, 단위 변환 및 데이터 다운로드 기능을 제공합니다.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
-st.caption(
-    "국가 온실가스 인벤토리 자료에서 원하는 에너지원 또는 "
-    "배출 분야를 선택하여 연도별 배출량 추이를 비교합니다."
-)
-
 
 # =========================================================
-# CSV 파일 검색
+# 데이터 파일 검색
 # =========================================================
 CSV_PATH = find_csv_file()
 
@@ -236,7 +653,8 @@ if CSV_PATH is None:
     )
 
     st.write(
-        "`app.py`와 같은 GitHub 폴더에 CSV 파일을 넣어주세요."
+        "`main.py` 또는 `app.py`와 같은 GitHub 폴더에 "
+        "다음 CSV 파일을 넣어주세요."
     )
 
     st.code(
@@ -244,19 +662,21 @@ if CSV_PATH is None:
         language="text",
     )
 
-    found_files = [
-        file.name
-        for file in BASE_DIR.iterdir()
-        if file.is_file()
-    ]
+    current_files = sorted(
+        [
+            path.name
+            for path in BASE_DIR.iterdir()
+            if path.is_file()
+        ]
+    )
 
-    if found_files:
+    if current_files:
         st.write(
-            "현재 앱 폴더에서 확인된 파일"
+            "현재 폴더에서 확인된 파일입니다."
         )
 
         st.code(
-            "\n".join(found_files),
+            "\n".join(current_files),
             language="text",
         )
 
@@ -264,7 +684,7 @@ if CSV_PATH is None:
 
 
 # =========================================================
-# 데이터 읽기
+# 데이터 불러오기
 # =========================================================
 try:
     raw_df = load_data(
@@ -286,22 +706,21 @@ except Exception as error:
     st.stop()
 
 
-st.success(
-    f"데이터 파일을 불러왔습니다: {CSV_PATH.name}"
-)
-
-
 # =========================================================
-# 기본 데이터 정보
+# 항목 및 연도 정보
 # =========================================================
 all_categories = (
     df[category_column]
     .dropna()
     .astype(str)
     .loc[
-        lambda series:
-        ~series.str.lower().isin(
-            ["nan", "none", ""]
+        lambda values:
+        ~values.str.lower().isin(
+            [
+                "",
+                "nan",
+                "none",
+            ]
         )
     ]
     .drop_duplicates()
@@ -309,15 +728,16 @@ all_categories = (
 )
 
 
-min_year = min(
-    int(year)
-    for year in year_columns
+year_numbers = sorted(
+    [
+        int(year)
+        for year in year_columns
+    ]
 )
 
-max_year = max(
-    int(year)
-    for year in year_columns
-)
+
+min_year = min(year_numbers)
+max_year = max(year_numbers)
 
 
 preferred_defaults = [
@@ -328,9 +748,9 @@ preferred_defaults = [
 
 
 default_categories = [
-    item
-    for item in preferred_defaults
-    if item in all_categories
+    category
+    for category in preferred_defaults
+    if category in all_categories
 ]
 
 
@@ -342,8 +762,8 @@ if not default_categories:
 # 사이드바
 # =========================================================
 with st.sidebar:
-    st.header(
-        "조회 조건"
+    st.markdown(
+        "## 🌿 데이터 조회"
     )
 
     st.caption(
@@ -352,7 +772,7 @@ with st.sidebar:
 
     search_keyword = st.text_input(
         "에너지원·분야 검색",
-        placeholder="예: 에너지, 수송, 철강, 폐기물",
+        placeholder="예: 에너지, 산업, 수송, 폐기물",
     ).strip()
 
     if search_keyword:
@@ -380,7 +800,7 @@ with st.sidebar:
     ]
 
     selected_categories = st.multiselect(
-        "에너지원·분야 선택",
+        "에너지원·배출 분야",
         options=search_results,
         default=available_defaults,
         help="여러 항목을 동시에 선택할 수 있습니다.",
@@ -397,17 +817,16 @@ with st.sidebar:
         step=1,
     )
 
-    unit = st.radio(
-        "표시 단위",
+    selected_unit = st.radio(
+        "배출량 단위",
         options=[
             "kt CO₂-eq",
             "Mt CO₂-eq",
         ],
-        horizontal=True,
     )
 
     show_markers = st.checkbox(
-        "데이터 점 표시",
+        "그래프에 데이터 점 표시",
         value=True,
     )
 
@@ -418,11 +837,11 @@ with st.sidebar:
 
 
 # =========================================================
-# 선택 여부 확인
+# 선택 조건 확인
 # =========================================================
 if not selected_categories:
     st.info(
-        "사이드바에서 에너지원 또는 배출 분야를 "
+        "왼쪽 메뉴에서 에너지원 또는 배출 분야를 "
         "하나 이상 선택해주세요."
     )
 
@@ -443,15 +862,13 @@ filtered_df = long_df[
 ].copy()
 
 
-if unit == "Mt CO₂-eq":
+if selected_unit == "Mt CO₂-eq":
     filtered_df["표시값"] = (
         filtered_df["배출량"] / 1000
     )
 
 else:
-    filtered_df["표시값"] = (
-        filtered_df["배출량"]
-    )
+    filtered_df["표시값"] = filtered_df["배출량"]
 
 
 filtered_df = filtered_df.dropna(
@@ -461,14 +878,14 @@ filtered_df = filtered_df.dropna(
 
 if filtered_df.empty:
     st.warning(
-        "선택한 조건에 표시할 숫자 데이터가 없습니다."
+        "선택한 조건에 표시할 데이터가 없습니다."
     )
 
     st.stop()
 
 
 # =========================================================
-# 요약 지표
+# 최근 연도
 # =========================================================
 latest_year = int(
     filtered_df["연도"].max()
@@ -480,17 +897,20 @@ latest_values = filtered_df[
 ].copy()
 
 
+# =========================================================
+# 요약 지표
+# =========================================================
 metric1, metric2, metric3, metric4 = st.columns(4)
 
 
 metric1.metric(
-    "전체 항목",
+    "전체 분야",
     f"{len(all_categories):,}개",
 )
 
 
 metric2.metric(
-    "선택 항목",
+    "선택 분야",
     f"{len(selected_categories):,}개",
 )
 
@@ -502,244 +922,188 @@ metric3.metric(
 
 
 metric4.metric(
-    "최근 표시 연도",
-    str(latest_year),
+    "최근 데이터",
+    f"{latest_year}년",
 )
 
 
 # =========================================================
-# 꺾은선 그래프
+# 탭 구성
 # =========================================================
-st.subheader(
-    "연도별 온실가스 배출량 추이"
-)
-
-
-fig = px.line(
-    filtered_df,
-    x="연도",
-    y="표시값",
-    color="에너지원",
-    markers=show_markers,
-    text=(
-        "표시값"
-        if show_labels
-        else None
-    ),
-)
-
-
-fig.update_traces(
-    line={
-        "width": 3,
-    },
-    marker={
-        "size": 7,
-    },
-    texttemplate=(
-        "%{text:,.1f}"
-        if show_labels
-        else None
-    ),
-    textposition="top center",
-    hovertemplate=(
-        "<b>%{fullData.name}</b><br>"
-        "연도: %{x}<br>"
-        f"배출량: %{{y:,.2f}} {unit}"
-        "<extra></extra>"
-    ),
-)
-
-
-fig.update_layout(
-    height=620,
-    xaxis_title="연도",
-    yaxis_title=f"배출량 ({unit})",
-    hovermode="x unified",
-    legend_title_text="에너지원·분야",
-    legend={
-        "orientation": "h",
-        "yanchor": "bottom",
-        "y": 1.02,
-        "xanchor": "left",
-        "x": 0,
-    },
-    margin={
-        "left": 20,
-        "right": 20,
-        "top": 80,
-        "bottom": 20,
-    },
-)
-
-
-year_interval = max(
-    1,
-    (year_range[1] - year_range[0]) // 12,
-)
-
-
-fig.update_xaxes(
-    dtick=year_interval,
-    showgrid=True,
-)
-
-
-fig.update_yaxes(
-    showgrid=True,
-    rangemode="tozero",
-    tickformat=",.0f",
-)
-
-
-st.plotly_chart(
-    fig,
-    use_container_width=True,
+trend_tab, comparison_tab, data_tab = st.tabs(
+    [
+        "📈 연도별 추이",
+        "📊 최근 연도 비교",
+        "🗂 데이터 분석",
+    ]
 )
 
 
 # =========================================================
-# 최신 연도 막대그래프
+# 연도별 추이
 # =========================================================
-st.subheader(
-    f"{latest_year}년 선택 항목 비교"
-)
+with trend_tab:
+    st.markdown(
+        '<div class="section-card">',
+        unsafe_allow_html=True,
+    )
 
+    st.subheader(
+        "연도별 온실가스 배출량 추이"
+    )
 
-latest_values = latest_values.sort_values(
-    "표시값",
-    ascending=True,
-)
+    line_fig = create_line_chart(
+        chart_df=filtered_df,
+        selected_unit=selected_unit,
+        show_markers=show_markers,
+        show_labels=show_labels,
+    )
 
+    st.plotly_chart(
+        line_fig,
+        use_container_width=True,
+        config={
+            "displaylogo": False,
+            "responsive": True,
+        },
+    )
 
-bar_fig = px.bar(
-    latest_values,
-    x="표시값",
-    y="에너지원",
-    orientation="h",
-    text="표시값",
-)
-
-
-bar_fig.update_traces(
-    texttemplate="%{text:,.1f}",
-    textposition="outside",
-    hovertemplate=(
-        "<b>%{y}</b><br>"
-        f"배출량: %{{x:,.2f}} {unit}"
-        "<extra></extra>"
-    ),
-)
-
-
-bar_fig.update_layout(
-    height=max(
-        350,
-        65 * len(latest_values),
-    ),
-    xaxis_title=f"배출량 ({unit})",
-    yaxis_title="",
-    margin={
-        "left": 20,
-        "right": 80,
-        "top": 20,
-        "bottom": 20,
-    },
-)
-
-
-st.plotly_chart(
-    bar_fig,
-    use_container_width=True,
-)
+    st.markdown(
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
 
 # =========================================================
-# 선택 데이터 표
+# 최근 연도 비교
 # =========================================================
-st.subheader(
-    "선택 데이터"
-)
+with comparison_tab:
+    st.markdown(
+        '<div class="section-card">',
+        unsafe_allow_html=True,
+    )
 
+    st.subheader(
+        f"{latest_year}년 선택 항목 비교"
+    )
 
-pivot_df = filtered_df.pivot_table(
-    index="연도",
-    columns="에너지원",
-    values="표시값",
-    aggfunc="first",
-).sort_index()
+    bar_fig = create_bar_chart(
+        latest_df=latest_values,
+        selected_unit=selected_unit,
+    )
 
+    st.plotly_chart(
+        bar_fig,
+        use_container_width=True,
+        config={
+            "displaylogo": False,
+            "responsive": True,
+        },
+    )
 
-st.dataframe(
-    pivot_df.style.format(
-        "{:,.2f}"
-    ),
-    use_container_width=True,
-)
-
-
-# =========================================================
-# CSV 다운로드
-# =========================================================
-download_data = pivot_df.to_csv(
-    encoding="utf-8-sig"
-).encode(
-    "utf-8-sig"
-)
-
-
-st.download_button(
-    label="선택 데이터 CSV 다운로드",
-    data=download_data,
-    file_name="선택_온실가스_배출량.csv",
-    mime="text/csv",
-)
+    st.markdown(
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
 
 # =========================================================
-# head()
+# 데이터 분석
 # =========================================================
-with st.expander(
-    "head() 결과 보기"
-):
+with data_tab:
+    st.subheader(
+        "선택 데이터"
+    )
+
+    pivot_df = filtered_df.pivot_table(
+        index="연도",
+        columns="에너지원",
+        values="표시값",
+        aggfunc="first",
+    ).sort_index()
+
     st.dataframe(
-        df.head(),
+        pivot_df.style.format(
+            "{:,.2f}"
+        ),
         use_container_width=True,
     )
 
-
-# =========================================================
-# describe()
-# =========================================================
-with st.expander(
-    "describe() 결과 보기"
-):
-    numeric_df = df[
-        year_columns
-    ].apply(
-        pd.to_numeric,
-        errors="coerce",
+    download_csv = (
+        pivot_df
+        .to_csv(
+            encoding="utf-8-sig"
+        )
+        .encode("utf-8-sig")
     )
 
-    st.dataframe(
-        numeric_df.describe().round(2),
-        use_container_width=True,
+    st.download_button(
+        label="선택 데이터 CSV 다운로드",
+        data=download_csv,
+        file_name="선택_온실가스_배출량.csv",
+        mime="text/csv",
     )
+
+    with st.expander(
+        "head() 결과 보기"
+    ):
+        st.dataframe(
+            df.head(),
+            use_container_width=True,
+        )
+
+    with st.expander(
+        "describe() 결과 보기"
+    ):
+        numeric_df = df[
+            year_columns
+        ].apply(
+            pd.to_numeric,
+            errors="coerce",
+        )
+
+        describe_df = (
+            numeric_df
+            .describe()
+            .round(2)
+        )
+
+        st.dataframe(
+            describe_df,
+            use_container_width=True,
+        )
+
+    with st.expander(
+        "원본 데이터 전체 보기"
+    ):
+        st.dataframe(
+            df,
+            use_container_width=True,
+        )
 
 
 # =========================================================
-# 원본 데이터
+# 회사 푸터
 # =========================================================
-with st.expander(
-    "원본 데이터 전체 보기"
-):
-    st.dataframe(
-        df,
-        use_container_width=True,
-    )
+st.markdown(
+    """
+    <div class="company-footer">
+        <div class="company-logo">
+            <span class="company-symbol">🌿</span>
+            hani,inc
+        </div>
 
+        <p class="company-description">
+            hani,inc는 에너지·환경 데이터를 이해하기 쉬운 형태로
+            시각화하고, 데이터 기반 의사결정을 지원하는 분석
+            대시보드를 개발합니다. 복잡한 공공데이터를 직관적인
+            그래프와 사용자 친화적인 인터페이스로 제공합니다.
+        </p>
 
-st.caption(
-    "자료: 기후에너지환경부 온실가스종합정보센터 "
-    "국가 온실가스 인벤토리"
+        <div class="company-copy">
+            © 2026 hani,inc. Energy & Environmental Data Solutions.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
