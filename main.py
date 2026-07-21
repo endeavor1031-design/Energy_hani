@@ -3,6 +3,7 @@ import unicodedata
 
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 
@@ -28,8 +29,28 @@ EXPECTED_FILE_NAME = (
 )
 
 
+# 분석에 사용할 최상위 분야
+MAJOR_SECTORS = [
+    "에너지",
+    "산업공정 및 제품사용",
+    "농업",
+    "LULUCF",
+    "폐기물",
+]
+
+
+# 분야별 색상
+SECTOR_COLORS = {
+    "에너지": "#24753A",
+    "산업공정 및 제품사용": "#58A83F",
+    "농업": "#94BD2B",
+    "LULUCF": "#2E8B77",
+    "폐기물": "#E1BE12",
+}
+
+
 # =========================================================
-# CSS
+# CSS 디자인
 # =========================================================
 st.markdown(
     """
@@ -77,7 +98,7 @@ body,
 }
 
 .hero-description {
-    max-width: 950px;
+    max-width: 1000px;
     margin: 13px 0 0 0;
     color: rgba(255, 255, 255, 0.97);
     font-size: 16px;
@@ -112,29 +133,47 @@ section[data-testid="stSidebar"] input {
     background-color: #ffffff !important;
 }
 
-section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
+section[data-testid="stSidebar"]
+div[data-baseweb="select"] > div {
     background-color: #ffffff;
     border-radius: 10px;
 }
 
-section[data-testid="stSidebar"] div[data-baseweb="select"] span {
+section[data-testid="stSidebar"]
+div[data-baseweb="select"] span {
     color: #263238 !important;
 }
 
-section[data-testid="stSidebar"] span[data-baseweb="tag"] {
+section[data-testid="stSidebar"]
+span[data-baseweb="tag"] {
     background-color: #ef4b55 !important;
 }
 
-section[data-testid="stSidebar"] span[data-baseweb="tag"] span {
+section[data-testid="stSidebar"]
+span[data-baseweb="tag"] span {
     color: #ffffff !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stCheckbox"] span,
-section[data-testid="stSidebar"] div[data-testid="stRadio"] span {
+section[data-testid="stSidebar"]
+div[data-testid="stCheckbox"] span,
+section[data-testid="stSidebar"]
+div[data-testid="stRadio"] span {
     color: #ffffff !important;
 }
 
-/* 사이드바 회사 소개 */
+/* 사이드바 설명 박스 */
+.sidebar-info-box {
+    margin-top: 18px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    color: rgba(255, 255, 255, 0.93);
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+/* 사이드바 회사 카드 */
 .sidebar-company-card {
     box-sizing: border-box;
     width: 100%;
@@ -245,6 +284,18 @@ div[data-testid="stMetricValue"] {
     font-weight: 850;
 }
 
+/* 안내 카드 */
+.notice-card {
+    margin: 18px 0 22px 0;
+    padding: 16px 18px;
+    border-left: 5px solid #77b82a;
+    border-radius: 12px;
+    background: #f6fbf2;
+    color: #405147;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
 /* 본문 */
 h1,
 h2,
@@ -276,7 +327,7 @@ button[data-baseweb="tab"][aria-selected="true"] {
     border-bottom-color: #ef4b55;
 }
 
-/* 데이터 표 */
+/* 표 */
 div[data-testid="stDataFrame"] {
     border: 1px solid #e3e8e1;
     border-radius: 14px;
@@ -341,19 +392,20 @@ div.stDownloadButton > button:hover {
 
 
 # =========================================================
-# 파일명 정규화
+# 보조 함수
 # =========================================================
 def normalize_text(text: str) -> str:
+    """한글 파일명의 유니코드 차이를 보정합니다."""
     return unicodedata.normalize(
         "NFC",
         str(text),
     ).strip()
 
 
-# =========================================================
-# CSV 파일 찾기
-# =========================================================
 def find_csv_file():
+    """
+    main.py와 같은 폴더에서 CSV 파일을 찾습니다.
+    """
     exact_path = BASE_DIR / EXPECTED_FILE_NAME
 
     if exact_path.exists():
@@ -393,11 +445,11 @@ def find_csv_file():
     return None
 
 
-# =========================================================
-# CSV 데이터 불러오기
-# =========================================================
 @st.cache_data
 def load_data(file_path: str) -> pd.DataFrame:
+    """
+    여러 인코딩을 순서대로 시도하여 CSV를 읽습니다.
+    """
     encodings = [
         "utf-8-sig",
         "utf-8",
@@ -420,10 +472,10 @@ def load_data(file_path: str) -> pd.DataFrame:
     )
 
 
-# =========================================================
-# 데이터 전처리
-# =========================================================
 def prepare_data(raw_df: pd.DataFrame):
+    """
+    원본 데이터를 숫자로 변환하고 긴 형식으로 정리합니다.
+    """
     df = raw_df.copy()
 
     if df.empty:
@@ -452,7 +504,7 @@ def prepare_data(raw_df: pd.DataFrame):
 
     if not year_columns:
         raise ValueError(
-            "연도 열을 찾지 못했습니다."
+            "연도 형식의 열을 찾지 못했습니다."
         )
 
     missing_values = {
@@ -471,7 +523,11 @@ def prepare_data(raw_df: pd.DataFrame):
         cleaned_series = (
             df[column]
             .astype(str)
-            .str.replace(",", "", regex=False)
+            .str.replace(
+                ",",
+                "",
+                regex=False,
+            )
             .str.strip()
             .replace(missing_values)
         )
@@ -490,7 +546,7 @@ def prepare_data(raw_df: pd.DataFrame):
 
     long_df = long_df.rename(
         columns={
-            category_column: "에너지원"
+            category_column: "항목"
         }
     )
 
@@ -508,10 +564,7 @@ def prepare_data(raw_df: pd.DataFrame):
         subset=["연도"]
     )
 
-    long_df["연도"] = (
-        long_df["연도"]
-        .astype(int)
-    )
+    long_df["연도"] = long_df["연도"].astype(int)
 
     return (
         df,
@@ -521,34 +574,82 @@ def prepare_data(raw_df: pd.DataFrame):
     )
 
 
-# =========================================================
-# 꺾은선 그래프
-# =========================================================
-def create_line_chart(
-    chart_df,
-    selected_unit,
-    show_markers,
-    show_labels,
-    start_year,
-    end_year,
+def get_major_sector_data(long_df: pd.DataFrame):
+    """
+    A, B, C, D 등의 하위 항목을 제외하고
+    최상위 5개 분야만 추출합니다.
+    """
+    sector_df = long_df[
+        long_df["항목"].isin(MAJOR_SECTORS)
+    ].copy()
+
+    sector_df = sector_df.rename(
+        columns={
+            "항목": "분야"
+        }
+    )
+
+    return sector_df
+
+
+def get_total_emissions_data(long_df: pd.DataFrame):
+    """
+    총배출량 행을 추출합니다.
+    """
+    total_candidates = long_df[
+        long_df["항목"]
+        .astype(str)
+        .str.startswith("총배출량")
+    ].copy()
+
+    if total_candidates.empty:
+        raise ValueError(
+            "총배출량 항목을 찾을 수 없습니다."
+        )
+
+    total_df = (
+        total_candidates[
+            ["연도", "배출량"]
+        ]
+        .drop_duplicates(
+            subset=["연도"]
+        )
+        .rename(
+            columns={
+                "배출량": "총배출량"
+            }
+        )
+    )
+
+    return total_df
+
+
+def create_sector_line_chart(
+    chart_df: pd.DataFrame,
+    selected_unit: str,
+    show_markers: bool,
+    show_labels: bool,
+    start_year: int,
+    end_year: int,
 ):
+    """
+    최상위 분야별 연도 추이 꺾은선 그래프
+    """
     fig = px.line(
         chart_df,
         x="연도",
         y="표시값",
-        color="에너지원",
+        color="분야",
         markers=show_markers,
-        text="표시값" if show_labels else None,
-        color_discrete_sequence=[
-            "#176b3a",
-            "#2f8f46",
-            "#5da937",
-            "#83b72c",
-            "#aebc1b",
-            "#d3b90e",
-            "#efc522",
-            "#6e9130",
-        ],
+        text=(
+            "표시값"
+            if show_labels
+            else None
+        ),
+        color_discrete_map=SECTOR_COLORS,
+        category_orders={
+            "분야": MAJOR_SECTORS
+        },
     )
 
     trace_mode = "lines"
@@ -561,8 +662,12 @@ def create_line_chart(
 
     fig.update_traces(
         mode=trace_mode,
-        line=dict(width=3),
-        marker=dict(size=7),
+        line=dict(
+            width=3,
+        ),
+        marker=dict(
+            size=7,
+        ),
         texttemplate=(
             "%{text:,.1f}"
             if show_labels
@@ -591,7 +696,7 @@ def create_line_chart(
         xaxis_title="연도",
         yaxis_title=f"배출량 ({selected_unit})",
         hovermode="x unified",
-        legend_title_text="에너지원·배출 분야",
+        legend_title_text="배출 분야",
         paper_bgcolor="#ffffff",
         plot_bgcolor="#ffffff",
         margin=dict(
@@ -626,55 +731,94 @@ def create_line_chart(
         showgrid=True,
         gridcolor="rgba(80,120,70,0.13)",
         linecolor="rgba(70,100,65,0.30)",
-        rangemode="tozero",
         tickformat=",",
-        zeroline=False,
+        zeroline=True,
+        zerolinecolor="rgba(60,70,60,0.35)",
     )
 
     return fig
 
 
-# =========================================================
-# 막대그래프
-# =========================================================
-def create_bar_chart(
-    latest_df,
-    selected_unit,
+def create_sector_bar_chart(
+    latest_df: pd.DataFrame,
+    selected_unit: str,
 ):
-    chart_df = latest_df.sort_values(
+    """
+    선택 연도의 분야별 배출량과 총배출량 대비 비율을
+    가로 막대그래프로 표시합니다.
+    """
+    chart_df = latest_df.copy()
+
+    chart_df["표시문구"] = chart_df.apply(
+        lambda row: (
+            f"{row['표시값']:,.1f} "
+            f"{selected_unit} "
+            f"({row['비율']:+.1f}%)"
+        ),
+        axis=1,
+    )
+
+    # 양수 분야는 큰 값부터 위에 표시하고
+    # 음수인 LULUCF는 아래쪽에 표시
+    chart_df = chart_df.sort_values(
         "표시값",
         ascending=True,
     )
 
-    fig = px.bar(
-        chart_df,
-        x="표시값",
-        y="에너지원",
-        orientation="h",
-        text="표시값",
-        color="표시값",
-        color_continuous_scale=[
-            [0.0, "#3f9146"],
-            [0.5, "#a4bd20"],
-            [1.0, "#e8c20c"],
-        ],
+    bar_colors = [
+        SECTOR_COLORS.get(
+            sector,
+            "#5FA645",
+        )
+        for sector in chart_df["분야"]
+    ]
+
+    fig = go.Figure()
+
+    fig.add_trace(
+        go.Bar(
+            x=chart_df["표시값"],
+            y=chart_df["분야"],
+            orientation="h",
+            marker=dict(
+                color=bar_colors,
+            ),
+            text=chart_df["표시문구"],
+            textposition="outside",
+            cliponaxis=False,
+            customdata=chart_df[
+                [
+                    "배출량",
+                    "총배출량",
+                    "비율",
+                ]
+            ],
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                f"배출량: %{{x:,.2f}} {selected_unit}<br>"
+                "총배출량 대비: %{customdata[2]:.2f}%"
+                "<extra></extra>"
+            ),
+        )
     )
 
-    fig.update_traces(
-        texttemplate="%{text:,.1f}",
-        textposition="outside",
-        cliponaxis=False,
-        hovertemplate=(
-            "<b>%{y}</b><br>"
-            f"배출량: %{{x:,.2f}} {selected_unit}"
-            "<extra></extra>"
-        ),
+    maximum_value = chart_df["표시값"].max()
+    minimum_value = chart_df["표시값"].min()
+
+    right_margin = max(
+        abs(maximum_value) * 0.32,
+        1,
+    )
+
+    left_margin = max(
+        abs(minimum_value) * 0.22,
+        1,
     )
 
     fig.update_layout(
         height=max(
-            400,
-            72 * len(chart_df),
+            480,
+            82 * len(chart_df),
         ),
         xaxis_title=f"배출량 ({selected_unit})",
         yaxis_title="",
@@ -682,22 +826,125 @@ def create_bar_chart(
         plot_bgcolor="#ffffff",
         margin=dict(
             l=25,
-            r=115,
-            t=35,
-            b=35,
+            r=180,
+            t=45,
+            b=45,
         ),
         font=dict(
             family="Arial, sans-serif",
             color="#2d3730",
         ),
-        coloraxis_showscale=False,
+        showlegend=False,
     )
 
     fig.update_xaxes(
+        range=[
+            min(0, minimum_value - left_margin),
+            maximum_value + right_margin,
+        ],
         showgrid=True,
         gridcolor="rgba(80,120,70,0.13)",
-        zeroline=False,
+        zeroline=True,
+        zerolinecolor="rgba(40,60,45,0.45)",
         tickformat=",",
+    )
+
+    fig.update_yaxes(
+        showgrid=False,
+        automargin=True,
+    )
+
+    return fig
+
+
+def create_percentage_bar_chart(
+    latest_df: pd.DataFrame,
+):
+    """
+    총배출량 대비 분야별 비율만 표시하는 그래프입니다.
+    """
+    chart_df = latest_df.copy()
+
+    chart_df["비율표시"] = chart_df["비율"].map(
+        lambda value: f"{value:+.1f}%"
+    )
+
+    chart_df = chart_df.sort_values(
+        "비율",
+        ascending=True,
+    )
+
+    bar_colors = [
+        SECTOR_COLORS.get(
+            sector,
+            "#5FA645",
+        )
+        for sector in chart_df["분야"]
+    ]
+
+    fig = go.Figure()
+
+    fig.add_trace(
+        go.Bar(
+            x=chart_df["비율"],
+            y=chart_df["분야"],
+            orientation="h",
+            marker=dict(
+                color=bar_colors,
+            ),
+            text=chart_df["비율표시"],
+            textposition="outside",
+            cliponaxis=False,
+            customdata=chart_df[
+                [
+                    "배출량",
+                    "총배출량",
+                ]
+            ],
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "총배출량 대비 비율: %{x:.2f}%<br>"
+                "원자료 배출량: %{customdata[0]:,.2f} kt CO₂-eq"
+                "<extra></extra>"
+            ),
+        )
+    )
+
+    max_ratio = chart_df["비율"].max()
+    min_ratio = chart_df["비율"].min()
+
+    fig.update_layout(
+        height=max(
+            440,
+            75 * len(chart_df),
+        ),
+        xaxis_title="총배출량 대비 비율 (%)",
+        yaxis_title="",
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        margin=dict(
+            l=25,
+            r=100,
+            t=35,
+            b=45,
+        ),
+        font=dict(
+            family="Arial, sans-serif",
+            color="#2d3730",
+        ),
+        showlegend=False,
+    )
+
+    fig.update_xaxes(
+        range=[
+            min(-5, min_ratio * 1.25),
+            max_ratio * 1.20,
+        ],
+        showgrid=True,
+        gridcolor="rgba(80,120,70,0.13)",
+        zeroline=True,
+        zerolinecolor="rgba(40,60,45,0.45)",
+        ticksuffix="%",
     )
 
     fig.update_yaxes(
@@ -715,9 +962,9 @@ hero_html = """
 <div class="hero-card">
   <div class="hero-title">🌱 국가 온실가스 배출량 대시보드</div>
   <div class="hero-description">
-    국가 온실가스 인벤토리 자료를 기반으로 에너지원 및 배출 분야별
-    연도 추이를 조회하고 비교할 수 있습니다.
-    검색, 다중 선택, 단위 변환 및 데이터 다운로드 기능을 제공합니다.
+    국가 온실가스 인벤토리의 세부 A·B·C·D 항목을 최상위 분야로
+    통합하여 에너지, 산업공정 및 제품사용, 농업, LULUCF, 폐기물의
+    연도별 배출량과 총배출량 대비 비율을 비교합니다.
   </div>
 </div>
 """
@@ -739,7 +986,7 @@ if CSV_PATH is None:
     )
 
     st.write(
-        "`main.py`와 같은 폴더에 CSV 파일을 넣어주세요."
+        "`main.py`와 같은 폴더에 다음 CSV 파일을 넣어주세요."
     )
 
     st.code(
@@ -765,6 +1012,14 @@ try:
         category_column,
     ) = prepare_data(raw_df)
 
+    sector_df = get_major_sector_data(
+        long_df
+    )
+
+    total_df = get_total_emissions_data(
+        long_df
+    )
+
 except Exception as error:
     st.error(
         f"데이터 처리 중 오류가 발생했습니다: {error}"
@@ -773,21 +1028,26 @@ except Exception as error:
 
 
 # =========================================================
-# 기본 정보
+# 데이터 검증
 # =========================================================
-all_categories = (
-    df[category_column]
-    .dropna()
-    .astype(str)
-    .loc[
-        lambda values:
-        ~values.str.lower().isin(
-            ["", "nan", "none"]
-        )
-    ]
-    .drop_duplicates()
-    .tolist()
-)
+available_sectors = [
+    sector
+    for sector in MAJOR_SECTORS
+    if sector in sector_df["분야"].unique()
+]
+
+missing_sectors = [
+    sector
+    for sector in MAJOR_SECTORS
+    if sector not in available_sectors
+]
+
+if not available_sectors:
+    st.error(
+        "최상위 배출 분야를 데이터에서 찾지 못했습니다."
+    )
+    st.stop()
+
 
 year_numbers = sorted(
     int(year)
@@ -796,21 +1056,6 @@ year_numbers = sorted(
 
 min_year = min(year_numbers)
 max_year = max(year_numbers)
-
-preferred_defaults = [
-    "총배출량(kt CO2-eq)",
-    "순배출량",
-    "에너지",
-]
-
-default_categories = [
-    category
-    for category in preferred_defaults
-    if category in all_categories
-]
-
-if not default_categories:
-    default_categories = all_categories[:1]
 
 
 # =========================================================
@@ -825,45 +1070,32 @@ with st.sidebar:
         f"사용 파일: {CSV_PATH.name}"
     )
 
-    search_keyword = st.text_input(
-        "에너지원·분야 검색",
-        placeholder="예: 에너지, 산업, 수송, 폐기물",
-    ).strip()
-
-    if search_keyword:
-        search_results = [
-            category
-            for category in all_categories
-            if search_keyword.lower()
-            in category.lower()
-        ]
-    else:
-        search_results = all_categories
-
-    if not search_results:
-        st.warning(
-            "검색 결과가 없어 전체 항목을 표시합니다."
-        )
-        search_results = all_categories
-
-    available_defaults = [
-        category
-        for category in default_categories
-        if category in search_results
-    ]
-
-    selected_categories = st.multiselect(
-        "에너지원·배출 분야",
-        options=search_results,
-        default=available_defaults,
-        help="여러 항목을 동시에 선택할 수 있습니다.",
+    selected_sectors = st.multiselect(
+        "통합 배출 분야",
+        options=available_sectors,
+        default=available_sectors,
+        help=(
+            "원본의 A, B, C, D 등 세부 항목은 제외하고 "
+            "최상위 분야만 표시합니다."
+        ),
     )
 
     year_range = st.slider(
         "조회 연도",
         min_value=min_year,
         max_value=max_year,
-        value=(min_year, max_year),
+        value=(
+            min_year,
+            max_year,
+        ),
+        step=1,
+    )
+
+    comparison_year = st.slider(
+        "분야 비교 기준 연도",
+        min_value=year_range[0],
+        max_value=year_range[1],
+        value=year_range[1],
         step=1,
     )
 
@@ -876,14 +1108,31 @@ with st.sidebar:
     )
 
     show_markers = st.checkbox(
-        "그래프에 데이터 점 표시",
+        "꺾은선에 데이터 점 표시",
         value=True,
     )
 
     show_labels = st.checkbox(
-        "그래프에 수치 표시",
+        "꺾은선에 수치 표시",
         value=False,
     )
+
+    st.markdown(
+        """
+<div class="sidebar-info-box">
+원본 데이터의 A·B·C·D 등은 각 분야의 세부 항목입니다.
+이 대시보드는 중복 합산을 방지하기 위해 이미 집계된 최상위
+분야 행만 사용합니다.
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+    if missing_sectors:
+        st.warning(
+            "데이터에서 찾지 못한 분야: "
+            + ", ".join(missing_sectors)
+        )
 
     company_card_html = """
 <div class="sidebar-company-card">
@@ -918,57 +1167,141 @@ with st.sidebar:
 # =========================================================
 # 선택 항목 확인
 # =========================================================
-if not selected_categories:
+if not selected_sectors:
     st.info(
-        "왼쪽 메뉴에서 에너지원 또는 배출 분야를 "
-        "하나 이상 선택해주세요."
+        "왼쪽 메뉴에서 배출 분야를 하나 이상 선택해주세요."
     )
     st.stop()
 
 
 # =========================================================
-# 데이터 필터링
+# 연도 및 분야 필터링
 # =========================================================
-filtered_df = long_df[
-    long_df["에너지원"].isin(
-        selected_categories
+filtered_sector_df = sector_df[
+    sector_df["분야"].isin(
+        selected_sectors
     )
-    & long_df["연도"].between(
+    & sector_df["연도"].between(
         year_range[0],
         year_range[1],
     )
 ].copy()
 
+
 if selected_unit == "Mt CO₂-eq":
-    filtered_df["표시값"] = (
-        filtered_df["배출량"] / 1000
+    filtered_sector_df["표시값"] = (
+        filtered_sector_df["배출량"] / 1000
     )
 else:
-    filtered_df["표시값"] = (
-        filtered_df["배출량"]
+    filtered_sector_df["표시값"] = (
+        filtered_sector_df["배출량"]
     )
 
-filtered_df = filtered_df.dropna(
+
+filtered_sector_df = filtered_sector_df.dropna(
     subset=["표시값"]
 )
 
-if filtered_df.empty:
+
+if filtered_sector_df.empty:
     st.warning(
-        "선택한 조건에 표시할 숫자 데이터가 없습니다."
+        "선택한 조건에 표시할 데이터가 없습니다."
     )
     st.stop()
 
 
 # =========================================================
-# 최신 데이터
+# 비교 연도 데이터 및 비율 계산
 # =========================================================
-latest_year = int(
-    filtered_df["연도"].max()
+comparison_df = sector_df[
+    sector_df["분야"].isin(
+        selected_sectors
+    )
+    & (
+        sector_df["연도"]
+        == comparison_year
+    )
+].copy()
+
+
+comparison_df = comparison_df.merge(
+    total_df,
+    on="연도",
+    how="left",
 )
 
-latest_values = filtered_df[
-    filtered_df["연도"] == latest_year
-].copy()
+
+comparison_df["비율"] = (
+    comparison_df["배출량"]
+    / comparison_df["총배출량"]
+    * 100
+)
+
+
+if selected_unit == "Mt CO₂-eq":
+    comparison_df["표시값"] = (
+        comparison_df["배출량"] / 1000
+    )
+else:
+    comparison_df["표시값"] = (
+        comparison_df["배출량"]
+    )
+
+
+comparison_df = comparison_df.dropna(
+    subset=[
+        "표시값",
+        "총배출량",
+        "비율",
+    ]
+)
+
+
+if comparison_df.empty:
+    st.warning(
+        f"{comparison_year}년에 비교할 데이터가 없습니다."
+    )
+    st.stop()
+
+
+# =========================================================
+# 비교 연도 총배출량
+# =========================================================
+comparison_total_row = total_df[
+    total_df["연도"] == comparison_year
+]
+
+if comparison_total_row.empty:
+    comparison_total = float("nan")
+else:
+    comparison_total = float(
+        comparison_total_row.iloc[0]["총배출량"]
+    )
+
+
+comparison_net_candidates = long_df[
+    (
+        long_df["항목"] == "순배출량"
+    )
+    & (
+        long_df["연도"] == comparison_year
+    )
+]
+
+if comparison_net_candidates.empty:
+    comparison_net = float("nan")
+else:
+    comparison_net = float(
+        comparison_net_candidates.iloc[0]["배출량"]
+    )
+
+
+if selected_unit == "Mt CO₂-eq":
+    metric_total = comparison_total / 1000
+    metric_net = comparison_net / 1000
+else:
+    metric_total = comparison_total
+    metric_net = comparison_net
 
 
 # =========================================================
@@ -977,50 +1310,69 @@ latest_values = filtered_df[
 metric1, metric2, metric3, metric4 = st.columns(4)
 
 metric1.metric(
-    "전체 분야",
-    f"{len(all_categories):,}개",
+    "통합 분야",
+    f"{len(available_sectors)}개",
 )
 
 metric2.metric(
     "선택 분야",
-    f"{len(selected_categories):,}개",
+    f"{len(selected_sectors)}개",
 )
 
 metric3.metric(
-    "조회 기간",
-    f"{year_range[0]}–{year_range[1]}",
+    f"{comparison_year}년 총배출량",
+    (
+        f"{metric_total:,.1f} {selected_unit}"
+        if pd.notna(metric_total)
+        else "-"
+    ),
 )
 
 metric4.metric(
-    "최근 데이터",
-    f"{latest_year}년",
+    f"{comparison_year}년 순배출량",
+    (
+        f"{metric_net:,.1f} {selected_unit}"
+        if pd.notna(metric_net)
+        else "-"
+    ),
 )
 
-st.write("")
+
+st.markdown(
+    """
+<div class="notice-card">
+<b>비율 계산 기준:</b> 각 분야의 배출량을 해당 연도의
+원자료 총배출량으로 나누어 계산했습니다.
+LULUCF가 온실가스를 흡수한 경우 배출량과 비율이 음수로 표시됩니다.
+</div>
+""",
+    unsafe_allow_html=True,
+)
 
 
 # =========================================================
-# 탭
+# 탭 구성
 # =========================================================
-trend_tab, comparison_tab, data_tab = st.tabs(
+trend_tab, sector_tab, percentage_tab, data_tab = st.tabs(
     [
-        "📈 연도별 추이",
-        "📊 최근 연도 비교",
+        "📈 분야별 연도 추이",
+        "📊 분야별 배출량",
+        "💯 분야별 비율",
         "🗂 데이터 분석",
     ]
 )
 
 
 # =========================================================
-# 연도별 추이
+# 분야별 연도 추이
 # =========================================================
 with trend_tab:
     st.subheader(
-        "연도별 온실가스 배출량 추이"
+        "통합 분야별 온실가스 배출량 추이"
     )
 
-    line_fig = create_line_chart(
-        chart_df=filtered_df,
+    line_fig = create_sector_line_chart(
+        chart_df=filtered_sector_df,
         selected_unit=selected_unit,
         show_markers=show_markers,
         show_labels=show_labels,
@@ -1040,20 +1392,24 @@ with trend_tab:
 
 
 # =========================================================
-# 최근 연도 비교
+# 분야별 배출량 막대그래프
 # =========================================================
-with comparison_tab:
+with sector_tab:
     st.subheader(
-        f"{latest_year}년 선택 항목 비교"
+        f"{comparison_year}년 분야별 배출량 및 비율"
     )
 
-    bar_fig = create_bar_chart(
-        latest_df=latest_values,
+    st.caption(
+        "막대 끝에 배출량과 총배출량 대비 비율이 함께 표시됩니다."
+    )
+
+    sector_bar_fig = create_sector_bar_chart(
+        latest_df=comparison_df,
         selected_unit=selected_unit,
     )
 
     st.plotly_chart(
-        bar_fig,
+        sector_bar_fig,
         use_container_width=True,
         config={
             "displaylogo": False,
@@ -1064,19 +1420,86 @@ with comparison_tab:
 
 
 # =========================================================
+# 분야별 비율 막대그래프
+# =========================================================
+with percentage_tab:
+    st.subheader(
+        f"{comparison_year}년 총배출량 대비 분야별 비율"
+    )
+
+    percentage_fig = create_percentage_bar_chart(
+        latest_df=comparison_df,
+    )
+
+    st.plotly_chart(
+        percentage_fig,
+        use_container_width=True,
+        config={
+            "displaylogo": False,
+            "responsive": True,
+            "scrollZoom": False,
+        },
+    )
+
+    percentage_table = comparison_df[
+        [
+            "분야",
+            "배출량",
+            "총배출량",
+            "비율",
+        ]
+    ].copy()
+
+    percentage_table = percentage_table.sort_values(
+        "비율",
+        ascending=False,
+    )
+
+    percentage_table = percentage_table.rename(
+        columns={
+            "배출량": "배출량 (kt CO₂-eq)",
+            "총배출량": "총배출량 (kt CO₂-eq)",
+            "비율": "총배출량 대비 비율 (%)",
+        }
+    )
+
+    st.dataframe(
+        percentage_table.style.format(
+            {
+                "배출량 (kt CO₂-eq)": "{:,.2f}",
+                "총배출량 (kt CO₂-eq)": "{:,.2f}",
+                "총배출량 대비 비율 (%)": "{:+.2f}%",
+            }
+        ),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+
+# =========================================================
 # 데이터 분석
 # =========================================================
 with data_tab:
     st.subheader(
-        "선택 데이터"
+        "통합 분야별 연도 데이터"
     )
 
-    pivot_df = filtered_df.pivot_table(
+    pivot_df = filtered_sector_df.pivot_table(
         index="연도",
-        columns="에너지원",
+        columns="분야",
         values="표시값",
         aggfunc="first",
     ).sort_index()
+
+    ordered_columns = [
+        sector
+        for sector in MAJOR_SECTORS
+        if sector in pivot_df.columns
+    ]
+
+    pivot_df = pivot_df[
+        ordered_columns
+    ]
 
     st.dataframe(
         pivot_df.style.format(
@@ -1094,14 +1517,47 @@ with data_tab:
     )
 
     st.download_button(
-        label="선택 데이터 CSV 다운로드",
+        label="통합 분야 데이터 CSV 다운로드",
         data=download_csv,
-        file_name="선택_온실가스_배출량.csv",
+        file_name="통합_분야별_온실가스_배출량.csv",
         mime="text/csv",
     )
 
     with st.expander(
-        "head() 결과 보기"
+        "비교 연도 상세 데이터 보기"
+    ):
+        detail_df = comparison_df[
+            [
+                "연도",
+                "분야",
+                "배출량",
+                "총배출량",
+                "비율",
+            ]
+        ].copy()
+
+        detail_df = detail_df.rename(
+            columns={
+                "배출량": "배출량 (kt CO₂-eq)",
+                "총배출량": "총배출량 (kt CO₂-eq)",
+                "비율": "비율 (%)",
+            }
+        )
+
+        st.dataframe(
+            detail_df.style.format(
+                {
+                    "배출량 (kt CO₂-eq)": "{:,.2f}",
+                    "총배출량 (kt CO₂-eq)": "{:,.2f}",
+                    "비율 (%)": "{:+.2f}%",
+                }
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+    with st.expander(
+        "원본 데이터 head() 보기"
     ):
         st.dataframe(
             df.head(),
@@ -1109,7 +1565,7 @@ with data_tab:
         )
 
     with st.expander(
-        "describe() 결과 보기"
+        "원본 데이터 describe() 보기"
     ):
         numeric_df = df[
             year_columns
