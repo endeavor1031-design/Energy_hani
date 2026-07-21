@@ -1,4 +1,5 @@
 from pathlib import Path
+from textwrap import dedent
 import unicodedata
 
 import pandas as pd
@@ -18,7 +19,7 @@ st.set_page_config(
 
 
 # =========================================================
-# 파일 설정
+# 데이터 파일 설정
 # =========================================================
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -32,260 +33,373 @@ EXPECTED_FILE_NAME = (
 # CSS 디자인
 # =========================================================
 st.markdown(
-    """
-    <style>
-    /* 전체 배경 */
-    .stApp {
-        background:
-            linear-gradient(
-                135deg,
-                #f4fff1 0%,
-                #f9ffe3 45%,
-                #fff9c7 100%
-            );
-    }
+    dedent(
+        """
+        <style>
+        /* -----------------------------------------------------
+           전체 본문 배경
+        ----------------------------------------------------- */
+        html,
+        body,
+        [data-testid="stAppViewContainer"],
+        .stApp {
+            background: #ffffff !important;
+        }
 
-    /* 상단 기본 여백 */
-    .block-container {
-        max-width: 1450px;
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-    }
+        [data-testid="stHeader"] {
+            background: rgba(255, 255, 255, 0.96);
+        }
 
-    /* 헤더 카드 */
-    .hero-card {
-        padding: 32px 38px;
-        margin-bottom: 25px;
-        border-radius: 26px;
-        background:
-            linear-gradient(
-                120deg,
-                rgba(39, 174, 96, 0.96),
-                rgba(138, 201, 38, 0.94),
-                rgba(255, 214, 10, 0.90)
-            );
-        box-shadow: 0 14px 35px rgba(57, 113, 42, 0.20);
-        color: white;
-    }
+        [data-testid="stToolbar"] {
+            right: 1rem;
+        }
 
-    .hero-title {
-        margin: 0;
-        font-size: 42px;
-        font-weight: 900;
-        letter-spacing: -1.5px;
-        line-height: 1.25;
-        color: white;
-    }
+        .block-container {
+            max-width: 1450px;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
 
-    .hero-description {
-        margin-top: 13px;
-        margin-bottom: 0;
-        font-size: 17px;
-        line-height: 1.7;
-        color: rgba(255, 255, 255, 0.96);
-    }
-
-    /* 사이드바 */
-    section[data-testid="stSidebar"] {
-        background:
-            linear-gradient(
-                180deg,
-                #176b3a 0%,
-                #50a833 46%,
-                #d9c514 100%
-            );
-    }
-
-    section[data-testid="stSidebar"] * {
-        color: white;
-    }
-
-    section[data-testid="stSidebar"] div[data-baseweb="select"] * {
-        color: #263238;
-    }
-
-    section[data-testid="stSidebar"] input {
-        color: #263238 !important;
-        background-color: rgba(255, 255, 255, 0.96) !important;
-    }
-
-    section[data-testid="stSidebar"] div[role="slider"] {
-        color: white;
-    }
-
-    /* 메트릭 카드 */
-    div[data-testid="stMetric"] {
-        background:
-            linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.97),
-                rgba(248, 255, 213, 0.95)
-            );
-        border: 1px solid rgba(87, 155, 67, 0.22);
-        border-radius: 18px;
-        padding: 18px 20px;
-        box-shadow: 0 8px 22px rgba(65, 118, 48, 0.09);
-    }
-
-    div[data-testid="stMetricLabel"] {
-        font-weight: 700;
-        color: #55713f;
-    }
-
-    div[data-testid="stMetricValue"] {
-        color: #184f2b;
-    }
-
-    /* 일반 콘텐츠 카드 */
-    .section-card {
-        margin-top: 15px;
-        margin-bottom: 20px;
-        padding: 22px 25px;
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.94);
-        border: 1px solid rgba(89, 154, 61, 0.18);
-        box-shadow: 0 8px 25px rgba(53, 94, 40, 0.08);
-    }
-
-    /* 제목 */
-    h1, h2, h3 {
-        color: #204f2e;
-    }
-
-    /* 탭 */
-    button[data-baseweb="tab"] {
-        font-weight: 750;
-    }
-
-    /* 다운로드 버튼 */
-    div.stDownloadButton > button {
-        width: 100%;
-        border: none;
-        border-radius: 12px;
-        color: white;
-        font-weight: 800;
-        background:
-            linear-gradient(
-                90deg,
-                #238b45,
-                #77b82a,
-                #d4b900
-            );
-        box-shadow: 0 6px 16px rgba(53, 119, 45, 0.18);
-    }
-
-    div.stDownloadButton > button:hover {
-        color: white;
-        border: none;
-        transform: translateY(-1px);
-    }
-
-    /* 회사 푸터 */
-    .company-footer {
-        margin-top: 55px;
-        padding: 30px 34px;
-        border-radius: 25px;
-        background:
-            linear-gradient(
-                120deg,
-                #174f2d 0%,
-                #4e962e 55%,
-                #b6aa0a 100%
-            );
-        box-shadow: 0 12px 32px rgba(41, 84, 34, 0.22);
-        color: white;
-    }
-
-    .company-logo {
-        font-size: 31px;
-        font-weight: 900;
-        letter-spacing: -1px;
-        color: white;
-    }
-
-    .company-symbol {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 47px;
-        height: 47px;
-        margin-right: 12px;
-        border-radius: 15px;
-        background: rgba(255, 255, 255, 0.20);
-        font-size: 28px;
-        vertical-align: middle;
-    }
-
-    .company-description {
-        max-width: 820px;
-        margin-top: 14px;
-        margin-bottom: 0;
-        font-size: 15px;
-        line-height: 1.75;
-        color: rgba(255, 255, 255, 0.92);
-    }
-
-    .company-copy {
-        margin-top: 16px;
-        font-size: 12px;
-        color: rgba(255, 255, 255, 0.70);
-    }
-
-    /* 모바일 */
-    @media (max-width: 768px) {
+        /* -----------------------------------------------------
+           상단 대시보드
+        ----------------------------------------------------- */
         .hero-card {
-            padding: 25px 22px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 30px 36px;
+            margin-bottom: 24px;
+            border-radius: 26px;
+            background: linear-gradient(
+                120deg,
+                #4caf63 0%,
+                #7acb39 50%,
+                #ffe126 100%
+            );
+            box-shadow: 0 13px 32px rgba(57, 108, 47, 0.18);
         }
 
         .hero-title {
-            font-size: 30px;
+            margin: 0;
+            color: #ffffff;
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 1.25;
+            letter-spacing: -1.5px;
         }
 
         .hero-description {
-            font-size: 14px;
+            max-width: 950px;
+            margin: 13px 0 0 0;
+            color: rgba(255, 255, 255, 0.97);
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.75;
+        }
+
+        /* -----------------------------------------------------
+           사이드바
+        ----------------------------------------------------- */
+        section[data-testid="stSidebar"] {
+            background: linear-gradient(
+                180deg,
+                #2b713b 0%,
+                #4caf31 52%,
+                #e0c913 100%
+            );
+        }
+
+        section[data-testid="stSidebar"] > div {
+            background: transparent;
+        }
+
+        section[data-testid="stSidebar"] h1,
+        section[data-testid="stSidebar"] h2,
+        section[data-testid="stSidebar"] h3,
+        section[data-testid="stSidebar"] p,
+        section[data-testid="stSidebar"] label {
+            color: #ffffff !important;
+        }
+
+        section[data-testid="stSidebar"] input {
+            color: #263238 !important;
+            background-color: #ffffff !important;
+        }
+
+        section[data-testid="stSidebar"]
+        div[data-baseweb="select"] > div {
+            background-color: #ffffff;
+            border-radius: 10px;
+        }
+
+        section[data-testid="stSidebar"]
+        div[data-baseweb="select"] span {
+            color: #263238 !important;
+        }
+
+        section[data-testid="stSidebar"]
+        span[data-baseweb="tag"] {
+            background-color: #ef4b55 !important;
+        }
+
+        section[data-testid="stSidebar"]
+        span[data-baseweb="tag"] span {
+            color: #ffffff !important;
+        }
+
+        section[data-testid="stSidebar"]
+        div[data-testid="stCheckbox"] span {
+            color: #ffffff !important;
+        }
+
+        section[data-testid="stSidebar"]
+        div[data-testid="stRadio"] span {
+            color: #ffffff !important;
+        }
+
+        /* -----------------------------------------------------
+           메트릭 카드
+        ----------------------------------------------------- */
+        div[data-testid="stMetric"] {
+            min-height: 118px;
+            padding: 19px 21px;
+            background: #ffffff;
+            border: 1px solid #dce9d8;
+            border-radius: 18px;
+            box-shadow: 0 7px 20px rgba(48, 93, 42, 0.08);
+        }
+
+        div[data-testid="stMetricLabel"] {
+            color: #526357;
+            font-weight: 700;
+        }
+
+        div[data-testid="stMetricValue"] {
+            color: #174f2b;
+            font-weight: 850;
+        }
+
+        /* -----------------------------------------------------
+           본문 및 제목
+        ----------------------------------------------------- */
+        h1,
+        h2,
+        h3 {
+            color: #2b3038;
+        }
+
+        div[data-testid="stPlotlyChart"] {
+            background: #ffffff;
+            border: 1px solid #e6ebe4;
+            border-radius: 17px;
+            padding: 6px;
+            box-shadow: 0 5px 18px rgba(53, 86, 45, 0.05);
+        }
+
+        /* -----------------------------------------------------
+           탭
+        ----------------------------------------------------- */
+        div[data-baseweb="tab-list"] {
+            gap: 14px;
+            border-bottom: 1px solid #e5e9e3;
+        }
+
+        button[data-baseweb="tab"] {
+            color: #59605b;
+            font-weight: 750;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+
+        button[data-baseweb="tab"][aria-selected="true"] {
+            color: #24743a;
+            border-bottom-color: #ef4b55;
+        }
+
+        /* -----------------------------------------------------
+           표
+        ----------------------------------------------------- */
+        div[data-testid="stDataFrame"] {
+            border: 1px solid #e3e8e1;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        /* -----------------------------------------------------
+           다운로드 버튼
+        ----------------------------------------------------- */
+        div.stDownloadButton > button {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(
+                90deg,
+                #278b45,
+                #76b82a,
+                #d4b900
+            );
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 0 6px 15px rgba(53, 119, 45, 0.15);
+        }
+
+        div.stDownloadButton > button:hover {
+            border: none;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* -----------------------------------------------------
+           회사 소개 푸터
+        ----------------------------------------------------- */
+        .footer-wrapper {
+            width: 100%;
+            margin-top: 75px;
+            padding-top: 32px;
+            border-top: 1px solid #e1e8de;
+            clear: both;
         }
 
         .company-footer {
-            padding: 25px 22px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 31px 35px;
+            border-radius: 24px;
+            background: linear-gradient(
+                120deg,
+                #19552d 0%,
+                #39863a 48%,
+                #98ad18 100%
+            );
+            box-shadow: 0 12px 28px rgba(40, 83, 34, 0.18);
+            color: #ffffff;
         }
-    }
-    </style>
-    """,
+
+        .company-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .company-symbol {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.17);
+            font-size: 27px;
+        }
+
+        .company-logo {
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: -0.8px;
+        }
+
+        .company-description {
+            max-width: 920px;
+            margin: 18px 0 0 0;
+            color: rgba(255, 255, 255, 0.94);
+            font-size: 15px;
+            line-height: 1.75;
+        }
+
+        .company-copy {
+            margin-top: 17px;
+            color: rgba(255, 255, 255, 0.70);
+            font-size: 12px;
+        }
+
+        /* -----------------------------------------------------
+           모바일
+        ----------------------------------------------------- */
+        @media (max-width: 768px) {
+            .block-container {
+                padding-top: 1.2rem;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .hero-card {
+                padding: 24px 21px;
+                border-radius: 20px;
+            }
+
+            .hero-title {
+                font-size: 29px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .company-footer {
+                padding: 25px 22px;
+            }
+
+            .company-logo {
+                font-size: 25px;
+            }
+        }
+        </style>
+        """
+    ),
     unsafe_allow_html=True,
 )
 
 
 # =========================================================
-# 유틸리티 함수
+# 파일명 정규화
 # =========================================================
 def normalize_text(text: str) -> str:
-    """macOS와 Linux 사이의 한글 파일명 차이를 보정합니다."""
-    return unicodedata.normalize("NFC", str(text)).strip()
+    """
+    macOS와 Streamlit Cloud Linux 환경에서 발생할 수 있는
+    한글 파일명 유니코드 차이를 보정합니다.
+    """
+    return unicodedata.normalize(
+        "NFC",
+        str(text),
+    ).strip()
 
 
+# =========================================================
+# CSV 파일 찾기
+# =========================================================
 def find_csv_file():
     """
-    app.py 또는 main.py와 같은 폴더에서 CSV 파일을 찾습니다.
-    """
+    main.py와 같은 폴더에서 CSV 파일을 찾습니다.
 
-    # 1. 정확한 파일명 찾기
+    검색 순서
+    1. 정확한 파일명
+    2. 유니코드 정규화 후 파일명 비교
+    3. 주요 키워드로 검색
+    4. CSV 파일이 하나뿐인 경우 자동 선택
+    """
     exact_path = BASE_DIR / EXPECTED_FILE_NAME
 
     if exact_path.exists():
         return exact_path
 
-    # 2. 폴더에 있는 CSV 파일 목록
-    csv_files = sorted(BASE_DIR.glob("*.csv"))
+    csv_files = sorted(
+        BASE_DIR.glob("*.csv")
+    )
 
-    # 3. 한글 유니코드 정규화 후 비교
-    expected_normalized = normalize_text(EXPECTED_FILE_NAME)
+    expected_normalized = normalize_text(
+        EXPECTED_FILE_NAME
+    )
 
     for csv_file in csv_files:
-        if normalize_text(csv_file.name) == expected_normalized:
+        if (
+            normalize_text(csv_file.name)
+            == expected_normalized
+        ):
             return csv_file
 
-    # 4. 키워드가 포함된 CSV 검색
-    required_keywords = [
+    keywords = [
         "온실가스",
         "인벤토리",
         "배출량",
@@ -293,25 +407,29 @@ def find_csv_file():
     ]
 
     for csv_file in csv_files:
-        normalized_name = normalize_text(csv_file.name)
+        normalized_name = normalize_text(
+            csv_file.name
+        )
 
         if all(
             keyword in normalized_name
-            for keyword in required_keywords
+            for keyword in keywords
         ):
             return csv_file
 
-    # 5. CSV 파일이 하나뿐이면 해당 파일 사용
     if len(csv_files) == 1:
         return csv_files[0]
 
     return None
 
 
+# =========================================================
+# 데이터 불러오기
+# =========================================================
 @st.cache_data
 def load_data(file_path: str) -> pd.DataFrame:
     """
-    여러 인코딩을 순서대로 시도하여 CSV를 읽습니다.
+    여러 인코딩을 순서대로 시도하여 CSV 파일을 읽습니다.
     """
     encodings = [
         "utf-8-sig",
@@ -320,7 +438,7 @@ def load_data(file_path: str) -> pd.DataFrame:
         "euc-kr",
     ]
 
-    error_messages = []
+    errors = []
 
     for encoding in encodings:
         try:
@@ -330,28 +448,31 @@ def load_data(file_path: str) -> pd.DataFrame:
             )
 
         except UnicodeDecodeError as error:
-            error_messages.append(
+            errors.append(
                 f"{encoding}: {error}"
             )
 
     raise ValueError(
-        "CSV 인코딩을 확인할 수 없습니다.\n"
-        + "\n".join(error_messages)
+        "CSV 파일의 인코딩을 확인할 수 없습니다.\n"
+        + "\n".join(errors)
     )
 
 
+# =========================================================
+# 데이터 전처리
+# =========================================================
 def prepare_data(raw_df: pd.DataFrame):
     """
-    원본 데이터 전처리
+    국가 온실가스 인벤토리 데이터를 정리하고,
+    Plotly에서 사용할 긴 형식 데이터로 변환합니다.
     """
     df = raw_df.copy()
 
     if df.empty:
         raise ValueError(
-            "CSV 파일이 비어 있습니다."
+            "CSV 파일에 데이터가 없습니다."
         )
 
-    # 열 이름 공백 제거
     df.columns = [
         str(column).strip()
         for column in df.columns
@@ -359,14 +480,12 @@ def prepare_data(raw_df: pd.DataFrame):
 
     category_column = df.columns[0]
 
-    # 첫 번째 열 항목 정리
     df[category_column] = (
         df[category_column]
         .astype(str)
         .str.strip()
     )
 
-    # 숫자로 된 열 이름을 연도 열로 판단
     year_columns = [
         column
         for column in df.columns
@@ -378,7 +497,6 @@ def prepare_data(raw_df: pd.DataFrame):
             "1990, 1991과 같은 연도 열을 찾지 못했습니다."
         )
 
-    # 연도별 배출량 숫자 변환
     missing_values = {
         "NO": None,
         "No": None,
@@ -395,7 +513,11 @@ def prepare_data(raw_df: pd.DataFrame):
         cleaned_series = (
             df[column]
             .astype(str)
-            .str.replace(",", "", regex=False)
+            .str.replace(
+                ",",
+                "",
+                regex=False,
+            )
             .str.strip()
             .replace(missing_values)
         )
@@ -405,7 +527,6 @@ def prepare_data(raw_df: pd.DataFrame):
             errors="coerce",
         )
 
-    # 긴 형식으로 변환
     long_df = df.melt(
         id_vars=[category_column],
         value_vars=year_columns,
@@ -433,7 +554,10 @@ def prepare_data(raw_df: pd.DataFrame):
         subset=["연도"]
     )
 
-    long_df["연도"] = long_df["연도"].astype(int)
+    long_df["연도"] = (
+        long_df["연도"]
+        .astype(int)
+    )
 
     return (
         df,
@@ -443,14 +567,19 @@ def prepare_data(raw_df: pd.DataFrame):
     )
 
 
+# =========================================================
+# 꺾은선 그래프 생성
+# =========================================================
 def create_line_chart(
     chart_df: pd.DataFrame,
     selected_unit: str,
     show_markers: bool,
     show_labels: bool,
+    start_year: int,
+    end_year: int,
 ):
     """
-    연도별 꺾은선 그래프 생성
+    연도별 배출량 꺾은선 그래프를 생성합니다.
     """
     fig = px.line(
         chart_df,
@@ -458,16 +587,20 @@ def create_line_chart(
         y="표시값",
         color="에너지원",
         markers=show_markers,
-        text="표시값" if show_labels else None,
+        text=(
+            "표시값"
+            if show_labels
+            else None
+        ),
         color_discrete_sequence=[
             "#176b3a",
             "#2f8f46",
-            "#68a92f",
-            "#a6bd19",
-            "#d2b609",
+            "#5da937",
+            "#83b72c",
+            "#aebc1b",
+            "#d3b90e",
             "#efc522",
-            "#7d9e26",
-            "#4e7c31",
+            "#6e9130",
         ],
     )
 
@@ -481,8 +614,12 @@ def create_line_chart(
 
     fig.update_traces(
         mode=trace_mode,
-        line_width=3,
-        marker_size=7,
+        line=dict(
+            width=3,
+        ),
+        marker=dict(
+            size=7,
+        ),
         texttemplate=(
             "%{text:,.1f}"
             if show_labels
@@ -497,50 +634,55 @@ def create_line_chart(
         ),
     )
 
-    # 오류를 줄이기 위해 Plotly 기본 속성만 사용
+    year_span = end_year - start_year
+
+    if year_span <= 12:
+        year_interval = 1
+    elif year_span <= 24:
+        year_interval = 2
+    else:
+        year_interval = 3
+
     fig.update_layout(
         height=620,
         xaxis_title="연도",
         yaxis_title=f"배출량 ({selected_unit})",
         hovermode="x unified",
-        legend_title_text="에너지원·분야",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(255,255,255,0.72)",
+        legend_title_text="에너지원·배출 분야",
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
         margin=dict(
             l=25,
             r=25,
-            t=65,
-            b=25,
+            t=75,
+            b=30,
         ),
         font=dict(
             family="Arial, sans-serif",
-            color="#27432d",
+            color="#2d3730",
         ),
-    )
-
-    fig.update_layout(
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=1.02,
+            y=1.03,
             xanchor="left",
             x=0,
-        )
+        ),
     )
 
     fig.update_xaxes(
         showgrid=True,
-        gridcolor="rgba(88,130,67,0.14)",
-        linecolor="rgba(69,108,52,0.35)",
+        gridcolor="rgba(80,120,70,0.13)",
+        linecolor="rgba(70,100,65,0.30)",
         tickmode="linear",
-        dtick=2,
+        dtick=year_interval,
         zeroline=False,
     )
 
     fig.update_yaxes(
         showgrid=True,
-        gridcolor="rgba(88,130,67,0.14)",
-        linecolor="rgba(69,108,52,0.35)",
+        gridcolor="rgba(80,120,70,0.13)",
+        linecolor="rgba(70,100,65,0.30)",
         rangemode="tozero",
         tickformat=",",
         zeroline=False,
@@ -549,35 +691,39 @@ def create_line_chart(
     return fig
 
 
+# =========================================================
+# 막대그래프 생성
+# =========================================================
 def create_bar_chart(
     latest_df: pd.DataFrame,
     selected_unit: str,
 ):
     """
-    최신 연도 비교 막대그래프 생성
+    최신 연도의 선택 항목 비교 막대그래프를 생성합니다.
     """
-    sorted_df = latest_df.sort_values(
+    chart_df = latest_df.sort_values(
         "표시값",
         ascending=True,
     )
 
     fig = px.bar(
-        sorted_df,
+        chart_df,
         x="표시값",
         y="에너지원",
         orientation="h",
         text="표시값",
         color="표시값",
         color_continuous_scale=[
-            [0.0, "#3d8b40"],
-            [0.5, "#93ba2a"],
-            [1.0, "#e0bd12"],
+            [0.0, "#3f9146"],
+            [0.5, "#a4bd20"],
+            [1.0, "#e8c20c"],
         ],
     )
 
     fig.update_traces(
         texttemplate="%{text:,.1f}",
         textposition="outside",
+        cliponaxis=False,
         hovertemplate=(
             "<b>%{y}</b><br>"
             f"배출량: %{{x:,.2f}} {selected_unit}"
@@ -587,65 +733,67 @@ def create_bar_chart(
 
     fig.update_layout(
         height=max(
-            380,
-            65 * len(sorted_df),
+            400,
+            72 * len(chart_df),
         ),
         xaxis_title=f"배출량 ({selected_unit})",
         yaxis_title="",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(255,255,255,0.72)",
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
         margin=dict(
-            l=20,
-            r=90,
+            l=25,
+            r=110,
             t=35,
-            b=30,
+            b=35,
         ),
         font=dict(
             family="Arial, sans-serif",
-            color="#27432d",
+            color="#2d3730",
         ),
         coloraxis_showscale=False,
     )
 
     fig.update_xaxes(
         showgrid=True,
-        gridcolor="rgba(88,130,67,0.14)",
+        gridcolor="rgba(80,120,70,0.13)",
         zeroline=False,
+        tickformat=",",
     )
 
     fig.update_yaxes(
         showgrid=False,
+        automargin=True,
     )
 
     return fig
 
 
 # =========================================================
-# 상단 헤더
+# 상단 대시보드
 # =========================================================
 st.markdown(
-    """
-    <div class="hero-card">
-        <div class="hero-title">
-            🌱 국가 온실가스 배출량 대시보드
+    dedent(
+        """
+        <div class="hero-card">
+            <div class="hero-title">
+                🌱 국가 온실가스 배출량 대시보드
+            </div>
+            <p class="hero-description">
+                국가 온실가스 인벤토리 자료를 기반으로 에너지원 및
+                배출 분야별 연도 추이를 조회하고 비교할 수 있습니다.
+                검색, 다중 선택, 단위 변환 및 데이터 다운로드 기능을 제공합니다.
+            </p>
         </div>
-
-        <p class="hero-description">
-            국가 온실가스 인벤토리 자료를 기반으로 에너지원 및
-            배출 분야별 연도 추이를 조회하고 비교할 수 있습니다.
-            검색, 다중 선택, 단위 변환 및 데이터 다운로드 기능을 제공합니다.
-        </p>
-    </div>
-    """,
+        """
+    ),
     unsafe_allow_html=True,
 )
 
 
 # =========================================================
-# 데이터 파일 검색
+# CSV 파일 확인
 # =========================================================
 CSV_PATH = find_csv_file()
-
 
 if CSV_PATH is None:
     st.error(
@@ -653,8 +801,7 @@ if CSV_PATH is None:
     )
 
     st.write(
-        "`main.py` 또는 `app.py`와 같은 GitHub 폴더에 "
-        "다음 CSV 파일을 넣어주세요."
+        "`main.py`와 같은 GitHub 폴더에 다음 CSV 파일을 넣어주세요."
     )
 
     st.code(
@@ -664,15 +811,15 @@ if CSV_PATH is None:
 
     current_files = sorted(
         [
-            path.name
-            for path in BASE_DIR.iterdir()
-            if path.is_file()
+            file.name
+            for file in BASE_DIR.iterdir()
+            if file.is_file()
         ]
     )
 
     if current_files:
         st.write(
-            "현재 폴더에서 확인된 파일입니다."
+            "현재 앱 폴더에서 확인된 파일"
         )
 
         st.code(
@@ -700,14 +847,13 @@ try:
 
 except Exception as error:
     st.error(
-        f"데이터 처리 중 오류가 발생했습니다: {error}"
+        f"데이터를 처리하는 중 오류가 발생했습니다: {error}"
     )
-
     st.stop()
 
 
 # =========================================================
-# 항목 및 연도 정보
+# 항목 및 연도 설정
 # =========================================================
 all_categories = (
     df[category_column]
@@ -727,18 +873,13 @@ all_categories = (
     .tolist()
 )
 
-
 year_numbers = sorted(
-    [
-        int(year)
-        for year in year_columns
-    ]
+    int(year)
+    for year in year_columns
 )
-
 
 min_year = min(year_numbers)
 max_year = max(year_numbers)
-
 
 preferred_defaults = [
     "총배출량(kt CO2-eq)",
@@ -746,13 +887,11 @@ preferred_defaults = [
     "에너지",
 ]
 
-
 default_categories = [
     category
     for category in preferred_defaults
     if category in all_categories
 ]
-
 
 if not default_categories:
     default_categories = all_categories[:1]
@@ -782,15 +921,13 @@ with st.sidebar:
             if search_keyword.lower()
             in category.lower()
         ]
-
     else:
         search_results = all_categories
 
     if not search_results:
         st.warning(
-            "검색 결과가 없습니다."
+            "검색 결과가 없어 전체 항목을 표시합니다."
         )
-
         search_results = all_categories
 
     available_defaults = [
@@ -837,14 +974,13 @@ with st.sidebar:
 
 
 # =========================================================
-# 선택 조건 확인
+# 선택 항목 확인
 # =========================================================
 if not selected_categories:
     st.info(
         "왼쪽 메뉴에서 에너지원 또는 배출 분야를 "
         "하나 이상 선택해주세요."
     )
-
     st.stop()
 
 
@@ -861,36 +997,32 @@ filtered_df = long_df[
     )
 ].copy()
 
-
 if selected_unit == "Mt CO₂-eq":
     filtered_df["표시값"] = (
         filtered_df["배출량"] / 1000
     )
-
 else:
-    filtered_df["표시값"] = filtered_df["배출량"]
-
+    filtered_df["표시값"] = (
+        filtered_df["배출량"]
+    )
 
 filtered_df = filtered_df.dropna(
     subset=["표시값"]
 )
 
-
 if filtered_df.empty:
     st.warning(
-        "선택한 조건에 표시할 데이터가 없습니다."
+        "선택한 조건에 표시할 숫자 데이터가 없습니다."
     )
-
     st.stop()
 
 
 # =========================================================
-# 최근 연도
+# 최신 데이터 계산
 # =========================================================
 latest_year = int(
     filtered_df["연도"].max()
 )
-
 
 latest_values = filtered_df[
     filtered_df["연도"] == latest_year
@@ -902,29 +1034,28 @@ latest_values = filtered_df[
 # =========================================================
 metric1, metric2, metric3, metric4 = st.columns(4)
 
-
 metric1.metric(
     "전체 분야",
     f"{len(all_categories):,}개",
 )
-
 
 metric2.metric(
     "선택 분야",
     f"{len(selected_categories):,}개",
 )
 
-
 metric3.metric(
     "조회 기간",
     f"{year_range[0]}–{year_range[1]}",
 )
 
-
 metric4.metric(
     "최근 데이터",
     f"{latest_year}년",
 )
+
+
+st.write("")
 
 
 # =========================================================
@@ -940,14 +1071,9 @@ trend_tab, comparison_tab, data_tab = st.tabs(
 
 
 # =========================================================
-# 연도별 추이
+# 연도별 추이 탭
 # =========================================================
 with trend_tab:
-    st.markdown(
-        '<div class="section-card">',
-        unsafe_allow_html=True,
-    )
-
     st.subheader(
         "연도별 온실가스 배출량 추이"
     )
@@ -957,6 +1083,8 @@ with trend_tab:
         selected_unit=selected_unit,
         show_markers=show_markers,
         show_labels=show_labels,
+        start_year=year_range[0],
+        end_year=year_range[1],
     )
 
     st.plotly_chart(
@@ -965,24 +1093,15 @@ with trend_tab:
         config={
             "displaylogo": False,
             "responsive": True,
+            "scrollZoom": False,
         },
     )
 
-    st.markdown(
-        "</div>",
-        unsafe_allow_html=True,
-    )
-
 
 # =========================================================
-# 최근 연도 비교
+# 최근 연도 비교 탭
 # =========================================================
 with comparison_tab:
-    st.markdown(
-        '<div class="section-card">',
-        unsafe_allow_html=True,
-    )
-
     st.subheader(
         f"{latest_year}년 선택 항목 비교"
     )
@@ -998,17 +1117,13 @@ with comparison_tab:
         config={
             "displaylogo": False,
             "responsive": True,
+            "scrollZoom": False,
         },
-    )
-
-    st.markdown(
-        "</div>",
-        unsafe_allow_html=True,
     )
 
 
 # =========================================================
-# 데이터 분석
+# 데이터 분석 탭
 # =========================================================
 with data_tab:
     st.subheader(
@@ -1083,27 +1198,32 @@ with data_tab:
 
 
 # =========================================================
-# 회사 푸터
+# 회사 소개
+# 반드시 코드의 가장 아래에 위치
 # =========================================================
 st.markdown(
-    """
-    <div class="company-footer">
-        <div class="company-logo">
-            <span class="company-symbol">🌿</span>
-            hani,inc
-        </div>
+    dedent(
+        """
+        <div class="footer-wrapper">
+            <div class="company-footer">
+                <div class="company-header">
+                    <div class="company-symbol">🌿</div>
+                    <div class="company-logo">hani,inc</div>
+                </div>
 
-        <p class="company-description">
-            hani,inc는 에너지·환경 데이터를 이해하기 쉬운 형태로
-            시각화하고, 데이터 기반 의사결정을 지원하는 분석
-            대시보드를 개발합니다. 복잡한 공공데이터를 직관적인
-            그래프와 사용자 친화적인 인터페이스로 제공합니다.
-        </p>
+                <p class="company-description">
+                    hani,inc는 에너지·환경 데이터를 이해하기 쉬운 형태로
+                    시각화하고, 데이터 기반 의사결정을 지원하는 분석
+                    대시보드를 개발합니다. 복잡한 공공데이터를 직관적인
+                    그래프와 사용자 친화적인 인터페이스로 제공합니다.
+                </p>
 
-        <div class="company-copy">
-            © 2026 hani,inc. Energy & Environmental Data Solutions.
+                <div class="company-copy">
+                    © 2026 hani,inc. Energy &amp; Environmental Data Solutions.
+                </div>
+            </div>
         </div>
-    </div>
-    """,
+        """
+    ),
     unsafe_allow_html=True,
 )
