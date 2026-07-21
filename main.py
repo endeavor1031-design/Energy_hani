@@ -36,9 +36,9 @@ st.markdown(
     dedent(
         """
         <style>
-        /* -----------------------------------------------------
-           전체 본문 배경
-        ----------------------------------------------------- */
+        /* =====================================================
+           전체 본문
+        ===================================================== */
         html,
         body,
         [data-testid="stAppViewContainer"],
@@ -50,24 +50,20 @@ st.markdown(
             background: rgba(255, 255, 255, 0.96);
         }
 
-        [data-testid="stToolbar"] {
-            right: 1rem;
-        }
-
         .block-container {
             max-width: 1450px;
             padding-top: 2rem;
             padding-bottom: 3rem;
         }
 
-        /* -----------------------------------------------------
-           상단 대시보드
-        ----------------------------------------------------- */
+        /* =====================================================
+           상단 대시보드 카드
+        ===================================================== */
         .hero-card {
             width: 100%;
             box-sizing: border-box;
             padding: 30px 36px;
-            margin-bottom: 24px;
+            margin-bottom: 25px;
             border-radius: 26px;
             background: linear-gradient(
                 120deg,
@@ -96,15 +92,15 @@ st.markdown(
             line-height: 1.75;
         }
 
-        /* -----------------------------------------------------
-           사이드바
-        ----------------------------------------------------- */
+        /* =====================================================
+           사이드바 전체
+        ===================================================== */
         section[data-testid="stSidebar"] {
             background: linear-gradient(
                 180deg,
-                #2b713b 0%,
+                #286f3a 0%,
                 #4caf31 52%,
-                #e0c913 100%
+                #dfca13 100%
             );
         }
 
@@ -156,9 +152,97 @@ st.markdown(
             color: #ffffff !important;
         }
 
-        /* -----------------------------------------------------
+        /* =====================================================
+           사이드바 회사 카드
+        ===================================================== */
+        .sidebar-company-card {
+            margin-top: 52px;
+            margin-bottom: 18px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 22px;
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.23),
+                rgba(255, 255, 255, 0.08)
+            );
+            box-shadow:
+                0 12px 30px rgba(22, 45, 31, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .sidebar-company-header {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .sidebar-company-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 62px;
+            height: 62px;
+            flex: 0 0 62px;
+            border-radius: 19px;
+            background: linear-gradient(
+                135deg,
+                #ff7c92 0%,
+                #ffc06b 35%,
+                #8b6cf3 68%,
+                #4ea3ff 100%
+            );
+            box-shadow:
+                0 8px 22px rgba(50, 44, 128, 0.30),
+                inset 0 1px 0 rgba(255, 255, 255, 0.50);
+            color: #ffffff;
+            font-size: 27px;
+            font-weight: 900;
+        }
+
+        .sidebar-company-name {
+            margin: 0;
+            color: #ffffff;
+            font-size: 27px;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+
+        .sidebar-company-tagline {
+            margin-top: 7px;
+            color: rgba(255, 255, 255, 0.89);
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-company-divider {
+            height: 1px;
+            margin: 18px 0 15px 0;
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .sidebar-company-description {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.94);
+            font-size: 13px;
+            line-height: 1.7;
+            word-break: keep-all;
+        }
+
+        .sidebar-company-copy {
+            margin-top: 14px;
+            color: rgba(255, 255, 255, 0.64);
+            font-size: 10px;
+        }
+
+        /* =====================================================
            메트릭 카드
-        ----------------------------------------------------- */
+        ===================================================== */
         div[data-testid="stMetric"] {
             min-height: 118px;
             padding: 19px 21px;
@@ -178,9 +262,9 @@ st.markdown(
             font-weight: 850;
         }
 
-        /* -----------------------------------------------------
-           본문 및 제목
-        ----------------------------------------------------- */
+        /* =====================================================
+           본문
+        ===================================================== */
         h1,
         h2,
         h3 {
@@ -195,9 +279,9 @@ st.markdown(
             box-shadow: 0 5px 18px rgba(53, 86, 45, 0.05);
         }
 
-        /* -----------------------------------------------------
+        /* =====================================================
            탭
-        ----------------------------------------------------- */
+        ===================================================== */
         div[data-baseweb="tab-list"] {
             gap: 14px;
             border-bottom: 1px solid #e5e9e3;
@@ -215,18 +299,18 @@ st.markdown(
             border-bottom-color: #ef4b55;
         }
 
-        /* -----------------------------------------------------
-           표
-        ----------------------------------------------------- */
+        /* =====================================================
+           데이터 표
+        ===================================================== */
         div[data-testid="stDataFrame"] {
             border: 1px solid #e3e8e1;
             border-radius: 14px;
             overflow: hidden;
         }
 
-        /* -----------------------------------------------------
+        /* =====================================================
            다운로드 버튼
-        ----------------------------------------------------- */
+        ===================================================== */
         div.stDownloadButton > button {
             width: 100%;
             min-height: 46px;
@@ -249,74 +333,9 @@ st.markdown(
             transform: translateY(-1px);
         }
 
-        /* -----------------------------------------------------
-           회사 소개 푸터
-        ----------------------------------------------------- */
-        .footer-wrapper {
-            width: 100%;
-            margin-top: 75px;
-            padding-top: 32px;
-            border-top: 1px solid #e1e8de;
-            clear: both;
-        }
-
-        .company-footer {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 31px 35px;
-            border-radius: 24px;
-            background: linear-gradient(
-                120deg,
-                #19552d 0%,
-                #39863a 48%,
-                #98ad18 100%
-            );
-            box-shadow: 0 12px 28px rgba(40, 83, 34, 0.18);
-            color: #ffffff;
-        }
-
-        .company-header {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-        }
-
-        .company-symbol {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 48px;
-            height: 48px;
-            flex: 0 0 48px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.17);
-            font-size: 27px;
-        }
-
-        .company-logo {
-            color: #ffffff;
-            font-size: 30px;
-            font-weight: 900;
-            letter-spacing: -0.8px;
-        }
-
-        .company-description {
-            max-width: 920px;
-            margin: 18px 0 0 0;
-            color: rgba(255, 255, 255, 0.94);
-            font-size: 15px;
-            line-height: 1.75;
-        }
-
-        .company-copy {
-            margin-top: 17px;
-            color: rgba(255, 255, 255, 0.70);
-            font-size: 12px;
-        }
-
-        /* -----------------------------------------------------
+        /* =====================================================
            모바일
-        ----------------------------------------------------- */
+        ===================================================== */
         @media (max-width: 768px) {
             .block-container {
                 padding-top: 1.2rem;
@@ -337,12 +356,13 @@ st.markdown(
                 font-size: 14px;
             }
 
-            .company-footer {
-                padding: 25px 22px;
+            .sidebar-company-card {
+                margin-top: 35px;
+                padding: 17px;
             }
 
-            .company-logo {
-                font-size: 25px;
+            .sidebar-company-name {
+                font-size: 23px;
             }
         }
         </style>
@@ -357,7 +377,7 @@ st.markdown(
 # =========================================================
 def normalize_text(text: str) -> str:
     """
-    macOS와 Streamlit Cloud Linux 환경에서 발생할 수 있는
+    macOS와 Streamlit Cloud Linux 사이의
     한글 파일명 유니코드 차이를 보정합니다.
     """
     return unicodedata.normalize(
@@ -375,9 +395,9 @@ def find_csv_file():
 
     검색 순서
     1. 정확한 파일명
-    2. 유니코드 정규화 후 파일명 비교
-    3. 주요 키워드로 검색
-    4. CSV 파일이 하나뿐인 경우 자동 선택
+    2. 유니코드 정규화 후 비교
+    3. 주요 키워드 검색
+    4. CSV 파일이 하나라면 자동 선택
     """
     exact_path = BASE_DIR / EXPECTED_FILE_NAME
 
@@ -429,7 +449,7 @@ def find_csv_file():
 @st.cache_data
 def load_data(file_path: str) -> pd.DataFrame:
     """
-    여러 인코딩을 순서대로 시도하여 CSV 파일을 읽습니다.
+    여러 인코딩을 순서대로 시도합니다.
     """
     encodings = [
         "utf-8-sig",
@@ -463,8 +483,8 @@ def load_data(file_path: str) -> pd.DataFrame:
 # =========================================================
 def prepare_data(raw_df: pd.DataFrame):
     """
-    국가 온실가스 인벤토리 데이터를 정리하고,
-    Plotly에서 사용할 긴 형식 데이터로 변환합니다.
+    국가 온실가스 인벤토리 데이터를
+    Plotly용 긴 형식으로 변환합니다.
     """
     df = raw_df.copy()
 
@@ -568,7 +588,7 @@ def prepare_data(raw_df: pd.DataFrame):
 
 
 # =========================================================
-# 꺾은선 그래프 생성
+# 꺾은선 그래프
 # =========================================================
 def create_line_chart(
     chart_df: pd.DataFrame,
@@ -578,9 +598,6 @@ def create_line_chart(
     start_year: int,
     end_year: int,
 ):
-    """
-    연도별 배출량 꺾은선 그래프를 생성합니다.
-    """
     fig = px.line(
         chart_df,
         x="연도",
@@ -692,15 +709,12 @@ def create_line_chart(
 
 
 # =========================================================
-# 막대그래프 생성
+# 막대그래프
 # =========================================================
 def create_bar_chart(
     latest_df: pd.DataFrame,
     selected_unit: str,
 ):
-    """
-    최신 연도의 선택 항목 비교 막대그래프를 생성합니다.
-    """
     chart_df = latest_df.sort_values(
         "표시값",
         ascending=True,
@@ -742,7 +756,7 @@ def create_bar_chart(
         plot_bgcolor="#ffffff",
         margin=dict(
             l=25,
-            r=110,
+            r=115,
             t=35,
             b=35,
         ),
@@ -853,7 +867,7 @@ except Exception as error:
 
 
 # =========================================================
-# 항목 및 연도 설정
+# 기본 목록 및 연도 설정
 # =========================================================
 all_categories = (
     df[category_column]
@@ -972,6 +986,47 @@ with st.sidebar:
         value=False,
     )
 
+    # -----------------------------------------------------
+    # 사이드바 맨 아래 회사 소개
+    # -----------------------------------------------------
+    st.markdown(
+        dedent(
+            """
+            <div class="sidebar-company-card">
+                <div class="sidebar-company-header">
+                    <div class="sidebar-company-icon">
+                        H↗
+                    </div>
+
+                    <div>
+                        <div class="sidebar-company-name">
+                            hani,inc
+                        </div>
+
+                        <div class="sidebar-company-tagline">
+                            ENERGY &amp; ENVIRONMENT<br>
+                            DATA &amp; ANALYTICS
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-company-divider"></div>
+
+                <p class="sidebar-company-description">
+                    에너지·환경 공공데이터를 직관적으로 시각화하고
+                    데이터 기반 의사결정을 지원하는 스마트 분석
+                    대시보드를 제공합니다.
+                </p>
+
+                <div class="sidebar-company-copy">
+                    © 2026 hani,inc
+                </div>
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
 
 # =========================================================
 # 선택 항목 확인
@@ -1018,7 +1073,7 @@ if filtered_df.empty:
 
 
 # =========================================================
-# 최신 데이터 계산
+# 최신 연도 계산
 # =========================================================
 latest_year = int(
     filtered_df["연도"].max()
@@ -1030,7 +1085,7 @@ latest_values = filtered_df[
 
 
 # =========================================================
-# 요약 지표
+# 요약 카드
 # =========================================================
 metric1, metric2, metric3, metric4 = st.columns(4)
 
@@ -1054,12 +1109,11 @@ metric4.metric(
     f"{latest_year}년",
 )
 
-
 st.write("")
 
 
 # =========================================================
-# 탭 구성
+# 탭
 # =========================================================
 trend_tab, comparison_tab, data_tab = st.tabs(
     [
@@ -1071,7 +1125,7 @@ trend_tab, comparison_tab, data_tab = st.tabs(
 
 
 # =========================================================
-# 연도별 추이 탭
+# 연도별 추이
 # =========================================================
 with trend_tab:
     st.subheader(
@@ -1099,7 +1153,7 @@ with trend_tab:
 
 
 # =========================================================
-# 최근 연도 비교 탭
+# 최근 연도 비교
 # =========================================================
 with comparison_tab:
     st.subheader(
@@ -1123,7 +1177,7 @@ with comparison_tab:
 
 
 # =========================================================
-# 데이터 분석 탭
+# 데이터 분석
 # =========================================================
 with data_tab:
     st.subheader(
@@ -1195,35 +1249,3 @@ with data_tab:
             df,
             use_container_width=True,
         )
-
-
-# =========================================================
-# 회사 소개
-# 반드시 코드의 가장 아래에 위치
-# =========================================================
-st.markdown(
-    dedent(
-        """
-        <div class="footer-wrapper">
-            <div class="company-footer">
-                <div class="company-header">
-                    <div class="company-symbol">🌿</div>
-                    <div class="company-logo">hani,inc</div>
-                </div>
-
-                <p class="company-description">
-                    hani,inc는 에너지·환경 데이터를 이해하기 쉬운 형태로
-                    시각화하고, 데이터 기반 의사결정을 지원하는 분석
-                    대시보드를 개발합니다. 복잡한 공공데이터를 직관적인
-                    그래프와 사용자 친화적인 인터페이스로 제공합니다.
-                </p>
-
-                <div class="company-copy">
-                    © 2026 hani,inc. Energy &amp; Environmental Data Solutions.
-                </div>
-            </div>
-        </div>
-        """
-    ),
-    unsafe_allow_html=True,
-)
